@@ -3,6 +3,7 @@ import NProgress from "@/plugins/nprogress";
 import router from "@/router";
 import { usePermissionStore, useUserStore } from "@/stores";
 import { addRecentMenu } from "@/composables/useRecentMenus";
+import { setupSse } from "@/composables";
 import { PublicRoutes } from "@/router/public";
 
 /**
@@ -56,6 +57,9 @@ export function setupPermissionGuard() {
         dynamicRoutes.forEach((route: RouteRecordRaw) => {
           router.addRoute(route);
         });
+
+        // 登录成功后初始化 SSE 连接（订阅系统通知、字典变更、在线人数等）
+        setupSse();
 
         return { ...to, replace: true };
       }

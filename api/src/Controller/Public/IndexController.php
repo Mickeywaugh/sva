@@ -3,6 +3,7 @@
 namespace App\Controller\Public;
 
 use App\Controller\BaseController;
+use App\Service\AuthService;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -15,8 +16,21 @@ class IndexController extends BaseController
 {
     /** Mercure Hub 内网地址，PHP 直连避免走 Caddy 代理层 */
     private const MERCURE_HUB_URL = 'http://localhost:3000/.well-known/mercure';
+    /** 默认心跳间隔（毫秒），Mercure Hub 每 15s 发送 `:\n` 保持连接 */
+    private const DEFAULT_HEARTBEAT = 15000;
+    /** 系统级始终订阅的 topic */
+    private const SYSTEM_TOPICS = [
+        'system.onlineCount',
+        'dict.change',
+        'system.notification',
+    ];
 
-    public function __construct() {}
+    private AuthService $authService;
+
+    public function __construct(AuthService $authService)
+    {
+        $this->authService = $authService;
+    }
 
     #[Route('index', name: 'index')]
     public function index(): JsonResponse
@@ -27,18 +41,33 @@ class IndexController extends BaseController
     /**
      * SSE 代理端点 — 连接 Mercure Hub 并透传事件流到前端。
      *
-     * 前端通过 Query 参数指定订阅：
-     *   GET /api/v1/public/sseConnect?topic=system.onlineCount&topic=dict.change&heartbeat=30000
+     * 订阅主题构成（始终生效）：
+     *   1. 系统级 topic（system.onlineCount、dict.change、system.notification）
+     *   2. Query 参数 topic（前端显式传入，保留扩展性）
+     *   3. Authorization header 中 JWT 解析的用户专属 topic（SysUser::getTopics()）
      *
      * PHP 直连 Mercure Hub（:3000），将 SSE 流原样转发给前端。
      */
     #[Route('sseConnect', name: 'sseConnect', methods: ['GET'])]
     public function sseConnect(Request $request): StreamedResponse
     {
-        $topics = $request->query->all('topic');
-        $heartbeat = $request->query->get('heartbeat', '30000');
+        // 1. 系统级 topic（始终订阅）
+        $topics = self::SYSTEM_TOPICS;
 
-        // 构建 Mercure Hub 订阅 URL，topic 参数需逐个拼接
+        // 2. 前端 Query 参数传入的额外 topic
+        $queryTopics = $request->query->all('topic');
+        $topics = array_values(array_unique([...$topics, ...$queryTopics]));
+
+        // 3. 从 JWT 解析当前用户，获取用户专属订阅主题
+        $user = $this->authService->getCurrentUser();
+        if ($user) {
+            $userTopics = $user->getTopics();
+            $topics = array_values(array_unique([...$topics, ...$userTopics]));
+        }
+
+        $heartbeat = $request->query->get('heartbeat', (string) self::DEFAULT_HEARTBEAT);
+
+        // 构建 Mercure Hub 订阅 URL（topic 参数需逐个手动拼接）
         $queryParts = [];
         foreach ($topics as $topic) {
             $queryParts[] = 'topic=' . urlencode((string) $topic);

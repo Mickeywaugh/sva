@@ -6,6 +6,7 @@ use App\Controller\BaseController;
 use App\Repository\System\SysNoticeRepository;
 use App\Repository\System\SysUserNoticeRepository;
 use App\Service\AuthService;
+use App\Service\MercureService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,12 +16,15 @@ class NoticeController extends BaseController
 {
   private SysNoticeRepository $noticeRepo;
   private SysUserNoticeRepository $userNoticeRepo;
-  public function __construct(SysNoticeRepository $_noticeRepo, SysUserNoticeRepository $_userNoticeRepo, AuthService $_authService)
+  private MercureService $mercureService;
+  public function __construct(SysNoticeRepository $_noticeRepo, SysUserNoticeRepository $_userNoticeRepo, AuthService $_authService, MercureService $_mercureService)
   {
     parent::__construct($_authService);
     $this->noticeRepo = $_noticeRepo;
     $this->userNoticeRepo = $_userNoticeRepo;
+    $this->mercureService = $_mercureService;
   }
+
 
   #[Route('/page', name: 'page', methods: ['POST'])]
   public function page(Request $request): JsonResponse
@@ -102,16 +106,18 @@ class NoticeController extends BaseController
   }
 
 
-  #[Route('/{id}/publish', name: 'publish', methods: ['PATCH'])]
+  #[Route('/{id}/publish', name: 'publish', methods: ['PUT'])]
   public function publish(int $id): JsonResponse
   {
     $notice = $this->noticeRepo->find($id);
-    $notice->setPublishStatus(1);
+    $notice->setPublishStatus(1)->setPublisher($this->getCurrUser());
     $this->noticeRepo->flush($notice);
-    return $this->success();
+    // 推送通知
+    $this->mercureService->systemNotification($notice->getTitle(), $notice->getContent(), $notice->getLevelType());
+    return $this->success($notice->toArray());
   }
 
-  #[Route('/{id}/revoke', name: 'revoke', methods: ['PATCH'])]
+  #[Route('/{id}/revoke', name: 'revoke', methods: ['PUT'])]
   public function revoke(int $id): JsonResponse
   {
     $notice = $this->noticeRepo->find($id);
@@ -119,7 +125,6 @@ class NoticeController extends BaseController
     $this->noticeRepo->flush($notice);
     return $this->success();
   }
-
 
   #[Route('/{ids}', name: 'delete', methods: ['DELETE'], requirements: ['ids' => '\w+'])]
   public function delete(string $ids): JsonResponse

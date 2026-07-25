@@ -110,6 +110,16 @@ class SysNotice extends BaseEntity
         return $this;
     }
 
+    public function getLevelType(): string
+    {
+        return match ($this->level) {
+            'L' => 'info',
+            'M' => 'warning',
+            'H' => 'danger',
+            default => 'info',
+        };
+    }
+
     public function getTargetType(): ?int
     {
         return $this->targetType;
