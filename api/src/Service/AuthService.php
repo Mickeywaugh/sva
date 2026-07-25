@@ -106,9 +106,31 @@ class AuthService extends BaseService
                 'id' => $user->getId(),
                 'username' => $user->getUsername()
             ];
+            $this->markOnline($user->getUsername());
             return $this->jwtManager->createFromPayload($user, $payload);
         } else {
             self::errorResponse("用户名或或密码错误");
+        }
+    }
+
+    /**
+     * 从 Redis ZSET 中统计当前在线人数（纯读操作，不清理过期数据）。
+     */
+    public function getOnlineCount(): int
+    {
+        return RedisService::with(function (Client $redis): int {
+            return $redis->zcard(self::REDIS_KEY);
+        });
+    }
+
+    /**
+     * 在线人数变化时，更新缓存并推送 SSE。
+     */
+    private function syncOnlineCount(int $count): void
+    {
+        if ($count !== $this->lastCount) {
+            $this->lastCount = $count;
+            $this->mercureService->onlineCount($count);
         }
     }
 
@@ -120,31 +142,14 @@ class AuthService extends BaseService
     {
         $now = time();
 
-        $count = RedisService::with(function (Client $redis) use ($username, $now): int {
+        RedisService::with(function (Client $redis) use ($username, $now): void {
             $redis->zadd(self::REDIS_KEY, [$username => $now]);
             $redis->zremrangebyscore(self::REDIS_KEY, 0, $now - self::TTL);
-            return $redis->zcard(self::REDIS_KEY);
         });
 
-        if ($count !== $this->lastCount) {
-            $this->lastCount = $count;
-            $this->mercureService->onlineCount($count);
-        }
-
+        $count = $this->getOnlineCount();
+        $this->syncOnlineCount($count);
         return $count;
-    }
-
-    /**
-     * 心跳处理（保留向后兼容，供外部 cron/定时任务调用）：
-     * 更新当前用户的时间戳、清理过期条目，人数变化时推送 SSE。
-     */
-    public function heartbeat(): int
-    {
-        $token = $this->tokenStore->getToken();
-        if (!$token) {
-            return 0;
-        }
-        return $this->markOnline($token->getUser()->getUserIdentifier());
     }
 
     /**
@@ -155,37 +160,29 @@ class AuthService extends BaseService
     {
         $now = time();
 
-        $count = RedisService::with(function (Client $redis) use ($now): int {
+        RedisService::with(function (Client $redis) use ($now): void {
             $redis->zremrangebyscore(self::REDIS_KEY, 0, $now - self::TTL);
-            return $redis->zcard(self::REDIS_KEY);
         });
 
-        if ($count !== $this->lastCount) {
-            $this->lastCount = $count;
-            $this->mercureService->onlineCount($count);
-        }
-
+        $count = $this->getOnlineCount();
+        $this->syncOnlineCount($count);
         return $count;
     }
+
 
     /**
      * 注销时从 Redis ZSET 中移除当前用户的 username，并推送在线人数。
      */
-    public function logout(): int
+    public function logout(): void
     {
         $token = $this->tokenStore->getToken();
         if ($token) {
             $username = $token->getUser()->getUserIdentifier();
             // 使用连接池，自动 borrow/release
-            $count = RedisService::with(function (Client $redis) use ($username): int {
+            RedisService::with(function (Client $redis) use ($username): void {
                 $redis->zrem(self::REDIS_KEY, $username);
-                return $redis->zcard(self::REDIS_KEY);
             });
-            $this->lastCount = $count;
-            $this->mercureService->onlineCount($count);
         }
-
         $this->clearToken();
-        return $this->lastCount ?? 0;
     }
 }

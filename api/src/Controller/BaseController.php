@@ -13,7 +13,7 @@ class BaseController extends AbstractController
 
     const Enable = 1;
     const Disable = 0;
-    private AuthService $authService;
+    protected AuthService $authService;
 
     public function __construct(AuthService $authService)
     {

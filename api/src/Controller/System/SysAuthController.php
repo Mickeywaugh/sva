@@ -26,13 +26,12 @@ class SysAuthController extends BaseController
         'dict.change',
     ];
 
-    private AuthService $authService;
     /** Mercure Hub 内网地址，PHP 直连避免走 Caddy 代理层 */
     private string $mercureHubUrl;
     static string $captchaKeyPrefix = "system:captchaIds:";
     public function __construct(AuthService $_authService)
     {
-        $this->authService = $_authService;
+        parent::__construct($_authService);
         $this->mercureHubUrl = $_ENV['MERCURE_HUB_URL'] ?? 'http://localhost:3000/.well-known/mercure';
     }
 
@@ -85,11 +84,11 @@ class SysAuthController extends BaseController
     public function logout(): JsonResponse
     {
         // 从 Redis 在线集合中移除用户，并通过 Mercure SSE 推送人数变化
-        $count = $this->authService->logout();
-        if ($count > 0 || $this->authService->getCurrentUser()) {
+        try {
+            $this->authService->logout();
             return $this->success([]);
-        } else {
-            return $this->error("未登录");
+        } catch (\Exception $e) {
+            return $this->error($e->getMessage());
         }
     }
 
@@ -112,13 +111,6 @@ class SysAuthController extends BaseController
         } else {
             return $this->error("获取验证码码失败");
         }
-    }
-
-    #[Route('/heartbeat', name: 'heartbeat', methods: ['GET'])]
-    public function heartbeat(): JsonResponse
-    {
-        $count = $this->authService->heartbeat();
-        return $this->success(['onlineCount' => $count]);
     }
 
     /**

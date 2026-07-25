@@ -13,14 +13,14 @@ class RequestLoggerListener
   private SysLogRepository $loggerRepo;
   private Agent $agent;
   private float $startTime = 0;
-  private bool $save = false;
+  private bool $save = TRUE;
   private ?SysLog $sysLog = null;
 
   public function __construct(SysLogRepository $_loggerRepo)
   {
     $this->loggerRepo = $_loggerRepo;
     $this->agent = new Agent();
-    $this->save = (bool) ($_ENV['APP_SYSLOG'] ?? false);
+    $this->save = (bool) ($_ENV['APP_SYSLOG'] ?? $this->save);
   }
 
   public function onKernelRequest(RequestEvent $reqEvent): void

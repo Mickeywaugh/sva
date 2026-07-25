@@ -28,6 +28,7 @@ class IndexController extends BaseController
   {
     $vueVersion = '3.5.34';
     return $this->success([
+      'onlineUserCount' => $this->authService->getOnlineCount(),
       'serverInfo' => php_uname(),
       'phpVersion' => PHP_VERSION,
       'Vue3Version' => $vueVersion,

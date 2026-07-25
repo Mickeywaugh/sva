@@ -151,7 +151,6 @@
   }));
 
   const getCaptcha = async () => {
-    console.log(captchaEnabled);
     if (codeLoading.value) return;
     codeLoading.value = true;
     AuthAPI.getCaptcha()
