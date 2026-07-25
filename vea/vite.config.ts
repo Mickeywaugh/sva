@@ -47,14 +47,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           changeOrigin: true,
           target: env.VITE_APP_API_URL,
           rewrite: (path: string) => path.replace(new RegExp(`^${env.VITE_APP_BASE_API}`), ""),
-        },
-        // Mercure Hub 代理，解决 CORS 预检问题
-        // 前端请求同源的 /.well-known/mercure 会被转发到 Mercure Hub
-        ["/.well-known/mercure"]: {
-          changeOrigin: true,
-          target: env.VITE_MERCURE_URL,
-          rewrite: (path: string) => path,
-        },
+        }
       },
     },
     plugins: [
