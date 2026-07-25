@@ -51,6 +51,9 @@ class SysAuthController extends BaseController
         if (!$token) {
             return $this->error("用户名或密码错误");
         } else {
+            // 登录成功后标记在线，通过 Mercure SSE 推送在线人数变化
+            $this->authService->markOnline($username);
+
             return $this->success(
                 [
                     "accessToken" => $token,
@@ -66,7 +69,9 @@ class SysAuthController extends BaseController
     #[Route('/logout', name: 'logout', methods: ['DELETE'])]
     public function logout(): JsonResponse
     {
-        if ($this->authService->clearToken()) {
+        // 从 Redis 在线集合中移除用户，并通过 Mercure SSE 推送人数变化
+        $count = $this->authService->logout();
+        if ($count > 0 || $this->authService->getCurrentUser()) {
             return $this->success([]);
         } else {
             return $this->error("未登录");

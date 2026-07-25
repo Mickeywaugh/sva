@@ -113,8 +113,30 @@ class AuthService extends BaseService
     }
 
     /**
-     * 心跳处理：更新 Redis ZSET 中 username 对应的最后心跳时间，
-     * 同时清除超过 30 分钟未心跳的条目，人数变化时推送 SSE。
+     * 用户登录后标记在线：写入 Redis ZSET 并清理过期条目，
+     * 人数变化时通过 Mercure SSE 推送到所有客户端。
+     */
+    public function markOnline(string $username): int
+    {
+        $now = time();
+
+        $count = RedisService::with(function (Client $redis) use ($username, $now): int {
+            $redis->zadd(self::REDIS_KEY, [$username => $now]);
+            $redis->zremrangebyscore(self::REDIS_KEY, 0, $now - self::TTL);
+            return $redis->zcard(self::REDIS_KEY);
+        });
+
+        if ($count !== $this->lastCount) {
+            $this->lastCount = $count;
+            $this->mercureService->onlineCount($count);
+        }
+
+        return $count;
+    }
+
+    /**
+     * 心跳处理（保留向后兼容，供外部 cron/定时任务调用）：
+     * 更新当前用户的时间戳、清理过期条目，人数变化时推送 SSE。
      */
     public function heartbeat(): int
     {
@@ -122,23 +144,22 @@ class AuthService extends BaseService
         if (!$token) {
             return 0;
         }
-        $username = $token->getUser()->getUserIdentifier();
+        return $this->markOnline($token->getUser()->getUserIdentifier());
+    }
 
+    /**
+     * 清理超过 TTL 的过期在线用户，人数变化时推送 SSE。
+     * 供定时任务（cron）调用，避免意外断线（关浏览器等）的用户永久残留在在线列表中。
+     */
+    public function cleanStaleOnlineUsers(): int
+    {
         $now = time();
 
-        // 使用连接池，自动 borrow/release
-        $count = RedisService::with(function (Client $redis) use ($username, $now): int {
-            // 更新当前用户的心跳时间
-            $redis->zadd(self::REDIS_KEY, [$username => $now]);
-
-            // 移除超过 30 分钟未心跳的用户
+        $count = RedisService::with(function (Client $redis) use ($now): int {
             $redis->zremrangebyscore(self::REDIS_KEY, 0, $now - self::TTL);
-
-            // 获取当前在线人数
             return $redis->zcard(self::REDIS_KEY);
         });
 
-        // 数量变化时推送
         if ($count !== $this->lastCount) {
             $this->lastCount = $count;
             $this->mercureService->onlineCount($count);
