@@ -1,48 +1,54 @@
-import { ref, computed, readonly } from "vue";
-import { useUserStoreHook } from "@/stores/user";
+import { AuthStorage } from "@/utils/auth";
 
 export interface UseSseOptions {
-  /** Mercure Hub 地址，默认从 VITE_MERCURE_URL 环境变量读取 */
-  url?: string;
-  /** 订阅的 topic 列表（可选，默认从 userInfo.sseTopics 动态获取） */
-  topics?: string[];
-  /** 是否在控制台打印调试日志 */
-  debug?: boolean;
-  /** 重连间隔(ms) */
+  url?: string; // SSE 连接地址，默认走 VITE_APP_BASE_API 代理
+  debug?: boolean; // 是否在控制台打印调试日志
+  connectionTimeout?: number; // 连接超时时间(ms)
+  /** 重连间隔基数，实际间隔 = min(基数 × 2^n, 最大间隔) */
   reconnectInterval?: number;
-  /** 最大重试次数，0 表示无限重连 */
-  maxReconnectAttempts?: number;
+  maxReconnectInterval?: number; // 重连间隔上限(ms)
+  maxReconnectAttempts?: number; // 最大重试次数，超过后停止重连
 }
 
 type EventHandler = (data: unknown) => void;
 
+type SseParseState = {
+  currentEvent: string;
+  currentData: string;
+  buffer: string;
+};
+
 export enum SseConnectionState {
-  DISCONNECTED = "DISCONNECTED",
-  CONNECTING = "CONNECTING",
-  CONNECTED = "CONNECTED",
+  DISCONNECTED = "DISCONNECTED", // 未连接
+  CONNECTING = "CONNECTING", // 连接中
+  CONNECTED = "CONNECTED", // 已连接
 }
 
 let globalInstance: ReturnType<typeof createSseConnection> | null = null;
 
 function createSseConnection(options: UseSseOptions = {}) {
-  const userStore = useUserStoreHook();
+  const baseUrl = import.meta.env.VITE_APP_BASE_API;
+  const defaultUrl = `${baseUrl}/api/v1/public/sseConnect`;
 
   const config = {
-    // 开发环境通过 Vite 代理访问，避免 CORS；生产环境直接访问
-    url: options.url ?? `${window.location.origin}/.well-known/mercure`,
-    topics: [...new Set([...["system.notification", "system.onlineCount", "dict.change"], ...(userStore.userInfo.sseTopics ?? []), ...(options.topics ?? [])])],
+    url: options.url ?? defaultUrl,
     debug: options.debug ?? false,
-    reconnectInterval: options.reconnectInterval ?? 3000,
-    maxReconnectAttempts: options.maxReconnectAttempts ?? 5, // 0 表示无限重连
+    connectionTimeout: options.connectionTimeout ?? 10000, // 连接超时 10s
+    reconnectInterval: options.reconnectInterval ?? 5000, // 首次重连等 5s，之后翻倍
+    maxReconnectInterval: options.maxReconnectInterval ?? 120000, // 重连间隔最大 2min
+    maxReconnectAttempts: options.maxReconnectAttempts ?? 10, // 最多重试 10 次
   };
 
   const connectionState = ref<SseConnectionState>(SseConnectionState.DISCONNECTED);
   const isConnected = computed(() => connectionState.value === SseConnectionState.CONNECTED);
 
-  let eventSource: EventSource | null = null;
-  let isManualDisconnect = false;
+  let abortController: AbortController | null = null;
+  let connectionTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
+  let reader: ReadableStreamDefaultReader<Uint8Array> | null = null;
+  let isManualDisconnect = false; // 主动断开则不重连
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
-  let reconnectAttempts = 5;
+  let reconnectAttempts = 0;
+  let currentReconnectInterval = config.reconnectInterval;
 
   const eventHandlers = new Map<string, Set<EventHandler>>();
 
@@ -53,139 +59,164 @@ function createSseConnection(options: UseSseOptions = {}) {
   };
   const logError = (...args: unknown[]) => console.error("[SSE]", ...args);
 
-  // 构建 Mercure 订阅 URL（带 topic 参数）
-  const buildUrl = (): string => {
-    const url = new URL(config.url);
-    config.topics.forEach((topic) => url.searchParams.append("topic", topic));
-    return url.toString();
+  // 清理定时器并返回空值
+  const clearTimer = (timer: typeof connectionTimeoutTimer) => {
+    if (timer) {
+      clearTimeout(timer);
+      return null;
+    }
+    return timer;
   };
 
-  // 分发事件给订阅者
-  const dispatchEvent = (eventName: string, data: unknown) => {
+  // 重置重连计数和间隔
+  const resetReconnectState = () => {
+    reconnectAttempts = 0;
+    currentReconnectInterval = config.reconnectInterval;
+  };
+
+  // 更新下一次重连间隔
+  const advanceReconnectState = () => {
+    currentReconnectInterval = Math.min(currentReconnectInterval * 2, config.maxReconnectInterval);
+  };
+
+  // 分发一条完整的 SSE 事件
+  const flushSseEvent = (eventName: string, data: string) => {
+    if (!data) return;
     const handlers = eventHandlers.get(eventName);
-    if (handlers && handlers.size > 0) {
-      handlers.forEach((handler) => handler(data));
+    if (handlers) {
+      try {
+        const parsed = JSON.parse(data);
+        handlers.forEach((handler) => handler(parsed));
+      } catch {
+        handlers.forEach((handler) => handler(data));
+      }
     }
     log(`收到事件[${eventName}]:`, data);
   };
 
-  // 处理收到的 SSE 消息
-  const handleMessage = (event: MessageEvent<string>) => {
-    const { data } = event;
-    if (!data) return;
-
-    try {
-      const parsed = JSON.parse(data);
-      // Mercure 自定义事件名与 topic 路径一致
-      const eventName = event.type !== "message" ? event.type : "message";
-      dispatchEvent(eventName, parsed);
-    } catch {
-      dispatchEvent(event.type || "message", data);
+  // 解析单行 SSE 文本并更新当前事件状态
+  const handleSseLine = (line: string, state: SseParseState) => {
+    if (line.startsWith(":")) return;
+    if (line.startsWith("event:")) {
+      state.currentEvent = line.slice(6).trim() || "message";
+      return;
+    }
+    if (line.startsWith("data:")) {
+      const dataLine = line.slice(5).trim();
+      state.currentData = state.currentData ? `${state.currentData}\n${dataLine}` : dataLine;
+      return;
+    }
+    if (line === "") {
+      flushSseEvent(state.currentEvent, state.currentData);
+      state.currentEvent = "message";
+      state.currentData = "";
     }
   };
 
-  // 清理 EventSource
-  const closeEventSource = () => {
-    if (eventSource) {
-      eventSource.close();
-      eventSource = null;
-    }
-    if (reconnectTimer) {
-      clearTimeout(reconnectTimer);
-      reconnectTimer = null;
+  // 持续读取 SSE 流并按行解析
+  const consumeSseStream = async (streamReader: ReadableStreamDefaultReader<Uint8Array>) => {
+    const decoder = new TextDecoder();
+    const state: SseParseState = { currentEvent: "message", currentData: "", buffer: "" };
+
+    while (true) {
+      const { done, value } = await streamReader.read();
+      if (done) {
+        connectionState.value = SseConnectionState.DISCONNECTED;
+        log("SSE 连接已关闭");
+        return;
+      }
+
+      state.buffer += decoder.decode(value, { stream: true });
+      const lines = state.buffer.split("\n");
+      state.buffer = lines.pop() || "";
+
+      for (const line of lines) {
+        handleSseLine(line, state);
+      }
     }
   };
 
-  // 调度重连
+  // 指数退避重连
   const scheduleReconnect = () => {
     if (isManualDisconnect) return;
-
-    const maxAttempts = config.maxReconnectAttempts;
-    if (maxAttempts > 0 && reconnectAttempts >= maxAttempts) {
-      logError(`已达到最大重试次数 ${maxAttempts}，停止重连`);
-      connectionState.value = SseConnectionState.DISCONNECTED;
+    if (config.maxReconnectAttempts > 0 && reconnectAttempts >= config.maxReconnectAttempts) {
+      log(`已达到最大重试次数 ${config.maxReconnectAttempts}，停止重连`);
       return;
     }
 
     reconnectAttempts++;
-    const delay = config.reconnectInterval;
-    log(`将在 ${delay}ms 后重试（第 ${reconnectAttempts} 次）`);
+    log(`将在 ${currentReconnectInterval}ms 后重试（${reconnectAttempts}）`);
 
     reconnectTimer = setTimeout(() => {
       connect();
-    }, delay);
+      advanceReconnectState();
+    }, currentReconnectInterval);
   };
 
-  // 建立 Mercure Hub 的 SSE 连接（使用原生 EventSource）
+  // 建立 SSE 连接
   const connect = () => {
     isManualDisconnect = false;
 
-    if (connectionState.value === SseConnectionState.CONNECTED) {
-      log("SSE 已连接，跳过重复连接");
+    if (connectionState.value !== SseConnectionState.DISCONNECTED) {
+      log(
+        connectionState.value === SseConnectionState.CONNECTED
+          ? "SSE 已连接，跳过重复连接"
+          : "SSE 正在连接中，跳过重复连接"
+      );
       return;
     }
 
-    if (config.topics.length === 0) {
-      log("topic 列表为空，跳过 SSE 连接（等待用户信息加载）");
+    const token = AuthStorage.getAccessToken();
+    if (!token) {
+      log("未检测到有效令牌，跳过 SSE 连接");
       return;
     }
-
-    // 清理旧连接
-    closeEventSource();
 
     connectionState.value = SseConnectionState.CONNECTING;
+    abortController = new AbortController();
 
-    const url = buildUrl();
+    // 超时自动断开
+    connectionTimeoutTimer = setTimeout(() => {
+      if (connectionState.value === SseConnectionState.CONNECTING) {
+        log("SSE 连接超时");
+        disconnect();
+      }
+    }, config.connectionTimeout);
+
     log("正在建立 SSE 连接...");
-    log(`订阅 URL: ${url}`);
-    log(`订阅 topics: ${config.topics.join(", ")}`);
 
-    try {
-      // 使用原生 EventSource，匿名订阅（ALLOW_ANONYMOUS=1）
-      eventSource = new EventSource(url);
-
-      eventSource.onopen = () => {
+    fetch(config.url, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "text/event-stream",
+      },
+      signal: abortController.signal,
+    })
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        connectionTimeoutTimer = clearTimer(connectionTimeoutTimer);
         connectionState.value = SseConnectionState.CONNECTED;
-        reconnectAttempts = 0;
+        resetReconnectState();
         log("SSE 连接已建立");
-      };
-
-      eventSource.onmessage = handleMessage;
-
-      // 注册所有 topic 对应的事件监听
-      config.topics.forEach((topic) => {
-        eventSource!.addEventListener(topic, (event: Event) => {
-          handleMessage(event as MessageEvent<string>);
-        });
-      });
-
-      eventSource.onerror = () => {
-        const state = eventSource?.readyState;
-        if (state === EventSource.CLOSED) {
-          logError("SSE 连接已关闭（通常是服务器/代理超时或心跳缺失导致）");
-        } else if (state === EventSource.CONNECTING) {
-          log("SSE 正在重连中（浏览器自动重连）...");
-          // EventSource 原生重连中，不要手动干预
-          return;
+        return response.body?.getReader();
+      })
+      .then((streamReader) => {
+        if (!streamReader) return;
+        reader = streamReader;
+        return consumeSseStream(streamReader);
+      })
+      .catch((err: unknown) => {
+        if (err instanceof Error && err.name === "AbortError") {
+          log("SSE 连接已主动断开");
         } else {
-          logError("SSE 连接错误");
-        }
-
-        closeEventSource();
-
-        if (isManualDisconnect) {
+          logError("SSE 连接错误:", err);
           connectionState.value = SseConnectionState.DISCONNECTED;
-          return;
+          scheduleReconnect();
         }
-
-        connectionState.value = SseConnectionState.DISCONNECTED;
-        scheduleReconnect();
-      };
-    } catch (err) {
-      logError("创建 EventSource 失败:", err);
-      connectionState.value = SseConnectionState.DISCONNECTED;
-      scheduleReconnect();
-    }
+      });
   };
 
   // 订阅事件，返回取消函数
@@ -211,7 +242,12 @@ function createSseConnection(options: UseSseOptions = {}) {
   // 主动断开，不会触发重连
   const disconnect = () => {
     isManualDisconnect = true;
-    closeEventSource();
+    connectionTimeoutTimer = clearTimer(connectionTimeoutTimer);
+    reconnectTimer = clearTimer(reconnectTimer);
+    reader?.cancel();
+    reader = null;
+    abortController?.abort();
+    abortController = null;
     connectionState.value = SseConnectionState.DISCONNECTED;
     log("SSE 连接已断开");
   };
@@ -229,7 +265,7 @@ function createSseConnection(options: UseSseOptions = {}) {
     connect,
     disconnect,
     cleanup,
-    on
+    on,
   };
 }
 
@@ -240,9 +276,6 @@ export function useSse(options: UseSseOptions = {}) {
   return globalInstance;
 }
 
-/**
- * 清理 SSE 连接并释放全局单例
- */
 export function cleanupSse() {
   if (globalInstance) {
     globalInstance.cleanup();
