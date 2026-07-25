@@ -28,7 +28,7 @@ let globalInstance: ReturnType<typeof createSseConnection> | null = null;
 
 function createSseConnection(options: UseSseOptions = {}) {
   const baseUrl = import.meta.env.VITE_APP_BASE_API;
-  const defaultUrl = `${baseUrl}/api/v1/public/sseConnect`;
+  const defaultUrl = `${baseUrl}/api/v1/system/auth/sseConnect`;
 
   const config = {
     url: options.url ?? defaultUrl,
