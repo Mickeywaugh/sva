@@ -37,13 +37,13 @@
         <el-table-column label="通知标题" prop="title" min-width="200" />
         <el-table-column align="center" label="通知类型" width="150">
           <template #default="scope">
-            <DictLabel v-model="scope.row.type" :code="'notice_type'" />
+            <DictTag v-model="scope.row.type" :code="'notice_type'" />
           </template>
         </el-table-column>
         <el-table-column align="center" label="发布人" prop="publisherName" width="150" />
         <el-table-column align="center" label="通知等级" width="100">
           <template #default="scope">
-            <DictLabel v-model="scope.row.level" code="notice_level" />
+            <DictTag v-model="scope.row.level" code="notice_level" />
           </template>
         </el-table-column>
         <el-table-column align="center" label="通告目标类型" prop="targetType" min-width="100">
@@ -191,6 +191,7 @@
     NoticeDetail,
   } from "@/api/system/notice";
   import UserAPI from "@/api/system/user";
+import DictTag from "@/components/Dict/DictTag.vue";
 
   const queryFormRef = ref();
   const dataFormRef = ref();

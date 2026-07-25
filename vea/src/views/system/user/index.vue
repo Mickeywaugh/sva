@@ -58,7 +58,7 @@
         <el-table-column label="Sex" width="100" align="center">
           <template #default="{ row }">
             <!-- 性别字典翻译 -->
-            <DictLabel v-model="row.gender" code="gender" />
+            <DictTag v-model="row.gender" code="gender" />
           </template>
         </el-table-column>
         <el-table-column :label="t('sys.dept.node')" width="120" align="center" prop="deptName" />

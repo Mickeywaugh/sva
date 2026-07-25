@@ -152,4 +152,17 @@ class DictController extends BaseController
         if (!$dict) return $this->error("字典不存在");
         return $this->success($dict->getDictOptions());
     }
+
+    /**
+     * 更新字典缓存
+     */
+    #[Route('/cache', name: 'cache', methods: ['PUT'])]
+    public function cache(): JsonResponse
+    {
+        $dicts = $this->dictRepo->init()->findAll();
+        foreach ($dicts as $dict) {
+            $dict->getDictOptions();
+        }
+        return $this->success();
+    }
 }
