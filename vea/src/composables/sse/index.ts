@@ -1,5 +1,6 @@
 import { useDictSync } from "./useDictSync";
 import { useOnlineCount } from "./useOnlineCount";
+import { useHeartbeat } from "./useHeartbeat";
 import { useSysNotice } from "./useSysNotice";
 import { cleanupSse } from "./useSse";
 
@@ -15,6 +16,9 @@ export function setupSse() {
 
   const sysNotice = useSysNotice();
   sysNotice.initialize();
+
+  const heartbeat = useHeartbeat();
+  heartbeat.start();
 }
 
 /**
@@ -30,11 +34,15 @@ export function cleanupSseServices() {
   const sysNotice = useSysNotice();
   sysNotice.cleanup();
 
+  const heartbeat = useHeartbeat();
+  heartbeat.stop();
+
   cleanupSse();
 }
 
 export { useDictSync } from "./useDictSync";
 export { useOnlineCount } from "./useOnlineCount";
+export { useHeartbeat } from "./useHeartbeat";
 export { useSysNotice } from "./useSysNotice";
 export { useSse, cleanupSse, SseConnectionState } from "./useSse";
 export type { DictMessage, DictChangeMessage, DictChangeCallback } from "./useDictSync";

@@ -3,7 +3,7 @@ import NProgress from "@/plugins/nprogress";
 import router from "@/router";
 import { usePermissionStore, useUserStore } from "@/stores";
 import { addRecentMenu } from "@/composables/useRecentMenus";
-import { setupSse } from "@/composables";
+import { setupSse } from "@/composables/sse";
 import { PublicRoutes } from "@/router/public";
 
 /**

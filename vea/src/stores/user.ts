@@ -11,6 +11,7 @@ import { useDictStoreHook } from "@/stores/dict";
 import { useTagsViewStore } from "@/stores";
 import { cleanupSseServices } from "@/composables";
 import { STORAGE_KEYS } from "@/constants";
+import { useHeartbeat } from "@/composables/sse";
 
 export const useUserStore = defineStore("user", () => {
   // 用户信息
@@ -26,6 +27,8 @@ export const useUserStore = defineStore("user", () => {
     const { accessToken, refreshToken } = await AuthAPI.login(loginRequest);
     rememberMe.value = loginRequest.rememberMe ?? true;
     AuthStorage.setTokens(accessToken, refreshToken, rememberMe.value);
+    // 登录成功后启动心跳
+    useHeartbeat().start();
   }
 
   let refreshPromise: Promise<void> | null = null;

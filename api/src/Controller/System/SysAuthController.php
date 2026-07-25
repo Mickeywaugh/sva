@@ -92,6 +92,17 @@ class SysAuthController extends BaseController
         }
     }
 
+    #[Route('/heartbeat', name: 'heartbeat', methods: ['GET'])]
+    public function heartbeat(): JsonResponse
+    {
+        $user = $this->authService->getCurrentUser();
+        if (!$user) {
+            return $this->error('未登录');
+        }
+        $count = $this->authService->markOnline($user->getUsername());
+        return $this->success(['onlineCount' => $count]);
+    }
+
     #[Route('/captcha', name: 'captcha', methods: ['GET'])]
     public function captcha(): JsonResponse
     {

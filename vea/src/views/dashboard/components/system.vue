@@ -5,7 +5,7 @@
         <div><vea-icon icon-class="vea-system" /></div>
         <div class="card-title w-full">{{ attrs.title }}</div>
         <div style="right: 14px;">
-          <el-tag>在线:{{ Math.max(onLineCount.onlineUserCount.value, cardData.onlineUserCount) }}</el-tag>
+          <el-tag>在线:{{ onLineCount.onlineUserCount }}</el-tag>
         </div>
       </div>
     </template>
@@ -38,7 +38,6 @@
 
 
   const cardData = reactive({
-    onlineUserCount: 0,
     serverInfo: "127.0.0.1:8080",
     phpVersion: "8.5",
     Vue3Version: "3.5.34",
