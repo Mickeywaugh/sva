@@ -5,6 +5,7 @@ namespace App\Controller\System;
 use App\Controller\BaseController;
 use App\Repository\System\SysDictDataRepository;
 use App\Repository\System\SysDictRepository;
+use App\Service\MercureService;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -15,10 +16,12 @@ class DictController extends BaseController
 
     private SysDictRepository $dictRepo;
     private SysDictDataRepository $dictDataRepo;
-    public function __construct(SysDictRepository $_dictRepo, SysDictDataRepository $_dictDataRepo)
+    private MercureService $mercureService;
+    public function __construct(SysDictRepository $_dictRepo, SysDictDataRepository $_dictDataRepo, MercureService $_mercureService)
     {
         $this->dictRepo = $_dictRepo;
         $this->dictDataRepo = $_dictDataRepo;
+        $this->mercureService = $_mercureService;
     }
 
     /**
@@ -47,15 +50,15 @@ class DictController extends BaseController
     {
         $params = $request->toArray();
         try {
-            $repo = match ($node) {
-                'dict' => $this->dictRepo,
-                'item' => $this->dictDataRepo
-            };
-            if (!$repo) return $this->error('参数错误');
             if (isset($params['keyword']) && !empty($params['keyword'])) {
                 $params['name|dictCode'] = ["LIKE" => $params['keyword']];
             }
             unset($params['keyword']);
+            $repo = match ($node) {
+                'dict' => $this->dictRepo,
+                'item' => $this->dictDataRepo,
+                default => null
+            };
             $page = $repo->init()->page($params);
             return $this->success($page);
         } catch (\Exception $e) {
@@ -74,25 +77,22 @@ class DictController extends BaseController
         }
         $repo = match ($node) {
             'dict' => $this->dictRepo,
-            'item' => $this->dictDataRepo
+            'item' => $this->dictDataRepo,
+            default => null
         };
-        if (!$repo) return $this->error('参数错误');
         $entity = $repo->find($id);
-        if (!$entity) {
-            return $this->error("字典不存在");
-        }
         return $this->success($entity->toArray());
     }
 
-    #[Route('/{node}/{id}', name: 'set', methods: ['PUT', 'POST'], requirements: ['node' => 'dict|item', 'id' => '\d+'])]
+    #[Route('/{node}/{id}', name: 'set', methods: ['PUT'], requirements: ['node' => 'dict|item', 'id' => '\d+'])]
     public function set(string $node, int $id, Request $request): JsonResponse
     {
         $params = $request->toArray();
         $repo = match ($node) {
             'dict' => $this->dictRepo,
-            'item' => $this->dictDataRepo
+            'item' => $this->dictDataRepo,
+            default => null
         };
-        if (!$repo) return $this->error('参数错误');
         if (!$id) {
             if (isset($params['dictId']) && $params['dictId']) {
                 $params['dict'] = $this->dictRepo->find($params['dictId']);
@@ -103,8 +103,11 @@ class DictController extends BaseController
         }
         if (!$entity) {
             return $this->error("保存失败");
+        } else {
+            $dictCode = $node === 'dict' ? $entity->getDictCode() : $entity->getDict()->getDictCode();
+            $this->mercureService->dictChange($dictCode);
+            return $this->success($entity->toArray());
         }
-        return $this->success($entity->toArray());
     }
 
 
@@ -113,16 +116,20 @@ class DictController extends BaseController
     {
         $repo = match ($node) {
             'dict' => $this->dictRepo,
-            'item' => $this->dictDataRepo
+            'item' => $this->dictDataRepo,
+            default => null
         };
-        if (!$repo) return $this->error('参数错误');
+        if (!$repo) return $this->error("参数错误");
         if (!$id) {
             return $this->error("参数错误");
         }
+        $entity = $repo->find($id);
+        $dictCode = $node === 'dict' ? $entity->getDictCode() : $entity->getDict()->getDictCode();
         $entity = $repo->delete([$id]);
         if (!$entity) {
             return $this->error("删除失败");
         }
+        $this->mercureService->dictChange($dictCode);
         return $this->success(["id" => $id]);
     }
     /**
@@ -134,7 +141,7 @@ class DictController extends BaseController
         if (empty($ids)) {
             return $this->error("参数错误");
         }
-        $result = $this->dictDataRepo->delete(explode(',', $ids));
+        $result = $this->dictRepo->delete(explode(',', $ids));
         if ($result) {
             return $this->success(["ids" => $result]);
         } else {
@@ -146,23 +153,10 @@ class DictController extends BaseController
      * 获取数据项列表
      */
     #[Route('/item/options/{code}', name: 'dataOptions', methods: ['GET'])]
-    public function dictOptions(string $code): JsonResponse
+    public function dataList(string $code): JsonResponse
     {
         $dict = $this->dictRepo->findOneBy(['dictCode' => $code]);
         if (!$dict) return $this->error("字典不存在");
         return $this->success($dict->getDictOptions());
-    }
-
-    /**
-     * 更新字典缓存
-     */
-    #[Route('/cache', name: 'cache', methods: ['PUT'])]
-    public function cache(): JsonResponse
-    {
-        $dicts = $this->dictRepo->init()->findAll();
-        foreach ($dicts as $dict) {
-            $dict->getDictOptions();
-        }
-        return $this->success();
     }
 }

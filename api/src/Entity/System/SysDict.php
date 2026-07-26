@@ -122,7 +122,11 @@ class SysDict extends BaseEntity
     {
         $retArray = [];
         foreach ($this->getDictData() as $dictData) {
-            $retArray[] = ["value" => $dictData->getValue(), "label" => $dictData->getLabel()];
+            $retArray[] = [
+                "value" => $dictData->getValue(),
+                "label" => $dictData->getLabel(),
+                "meta" => ["tagType" => $dictData->getTagType(), "isDefault" => $dictData->getIsDefault()]
+            ];
         }
         return $retArray;
     }

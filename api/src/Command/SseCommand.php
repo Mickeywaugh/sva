@@ -10,7 +10,7 @@ use Symfony\Component\Console\Attribute\AsCommand;
 class SseCommand extends BaseCommand
 {
   /** 推送间隔（秒） */
-  private const PUSH_INTERVAL = 600;
+  private const PUSH_INTERVAL = 300;
 
   protected string $pidFile = 'var/run/sse.pid';
   protected string $channelName = 'sse';
