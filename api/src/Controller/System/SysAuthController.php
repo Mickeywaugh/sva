@@ -133,14 +133,6 @@ class SysAuthController extends BaseController
      *   3. Authorization header 中 JWT 解析的用户专属 topic（SysUser::getTopics()）
      *
      * PHP 直连 Mercure Hub（:3000），将 SSE 流原样转发给前端。
-     *
-     * 三层保活策略：
-     *   1. Mercure Hub 每 15s 发送 SSE comment `:\n` 心跳
-     *   2. PHP → Mercure：chunk 超时 30s（允许 Miss 一次 Mercure 心跳），超时自动重连
-     *   3. PHP → 前端：60s 内未收 Mercure 数据则发送 `: proxy-ping\n\n`，防止 Caddy/Nginx 反代超时
-     *
-     * 输出缓冲：彻底关闭所有 ob_* 层级 + 禁用 zlib 压缩，确保数据即时推送。
-     * Caddy/Nginx 兼容：发送 2KB 初始填充，撑过反向代理最小响应缓冲阈值。
      */
     #[Route('/sseConnect', name: 'sseConnect', methods: ['GET'])]
     public function sseConnect(Request $request): StreamedResponse
@@ -170,71 +162,55 @@ class SysAuthController extends BaseController
 
         $mercureUrl = $this->mercureHubUrl . '?' . implode('&', $queryParts);
 
-        // chunk 超时 = Mercure 心跳间隔 × 2 + 余量，允许 Miss 一次心跳后立即触发重连
-        $chunkTimeout = 30;
-        // PHP 侧心跳间隔：需 < Caddy/Nginx 反代超时（通常 60s+），这里用 60s
-        $proxyHeartbeatInterval = 60;
-
         $response = new StreamedResponse();
         $response->headers->set('Content-Type', 'text/event-stream');
         $response->headers->set('Cache-Control', 'no-cache');
         $response->headers->set('X-Accel-Buffering', 'no');
         $response->headers->set('Connection', 'keep-alive');
 
-        $response->setCallback(function () use ($mercureUrl, $chunkTimeout, $proxyHeartbeatInterval): void {
-            // 解除 PHP 超时限制
+        $response->setCallback(function () use ($mercureUrl): void {
+            // 解除 PHP 超时限制 & 输出缓冲，确保 chunk 实时发送
             ignore_user_abort(true);
             set_time_limit(0);
-
-            // 彻底禁用输出缓冲（逐层清空 + 禁止自动启用 + 关闭压缩）
             @ini_set('output_buffering', 'off');
             @ini_set('zlib.output_compression', 'Off');
-            @ini_set('implicit_flush', 'On');
-            while (ob_get_level() > 0) {
-                ob_end_clean();
-            }
 
-            // 立即发送 SSE 初始帧 + 2KB 空白填充
-            // 2KB 填充用于撑过 Caddy/Nginx 反向代理的最小响应缓冲阈值，
-            // 确保响应头和初始数据立即下发到前端
+            // 发送初始注释帧，让客户端确认连接已建立（避免首字节超时）
             echo ":ok\n\n";
-            echo str_pad('', 2048, ' ') . "\n";
+            if (ob_get_level()) {
+                ob_flush();
+            }
             flush();
 
-            // 创建 HTTP 客户端，chunk 超时 30s，总时长 24h
             $client = HttpClient::create([
-                'timeout'     => $chunkTimeout,
+                'timeout' => 86400,        // 24h，SSE 长连接不设短超时
                 'max_duration' => 86400,
             ]);
 
-            $lastFlushTime = time();  // 追踪上次向前端刷新数据的时间
+            try {
+                $mercureResponse = $client->request('GET', $mercureUrl, [
+                    'buffer' => false,      // 禁用响应缓冲，逐块读取
+                ]);
 
-            // 外层循环：Mercure 流断开后自动重连
-            while (!connection_aborted()) {
-                try {
-                    $mercureResponse = $client->request('GET', $mercureUrl, [
-                        'buffer' => false,
-                    ]);
-
-                    // 内层循环：逐 chunk 读取 Mercure 响应
-                    foreach ($client->stream($mercureResponse) as $chunk) {
-                        echo $chunk->getContent();
-                        flush();
-                        $lastFlushTime = time();
-                    }
-                } catch (ExceptionInterface) {
-                    // 30s 内未收到 Mercure 数据（超时）或 Mercure 不可达
+                foreach ($client->stream($mercureResponse) as $chunk) {
                     if (connection_aborted()) {
                         break;
                     }
+                    echo $chunk->getContent();
 
-                    // 向前端发送 PHP 代理心跳，防止 Caddy/Nginx 反代因空闲而关闭连接
-                    if (time() - $lastFlushTime >= $proxyHeartbeatInterval) {
-                        echo ": proxy-ping\n\n";
-                        flush();
-                        $lastFlushTime = time();
+                    if (ob_get_level()) {
+                        ob_flush();
                     }
+                    flush();
                 }
+            } catch (ExceptionInterface) {
+                // Mercure Hub 不可达时，发送 error 事件通知前端
+                echo "event: error\n";
+                echo "data: " . json_encode(['message' => 'Mercure Hub unreachable']) . "\n\n";
+                if (ob_get_level()) {
+                    ob_flush();
+                }
+                flush();
             }
         });
 
