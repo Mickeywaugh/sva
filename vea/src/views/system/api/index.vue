@@ -69,7 +69,7 @@
         </el-table-column>
         <el-table-column label="最近结果" prop="result" width="96">
           <template #default="{ row }">
-            <status-tag v-model="row.result" :map="SysApiResultMap"></status-tag>
+            <status-tag :model-value="row.result" :map="SysApiResultMap"></status-tag>
           </template>
         </el-table-column>
         <el-table-column label="响应码" prop="responseCode" width="80" />
