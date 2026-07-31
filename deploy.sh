@@ -23,6 +23,4 @@ npm i -g pnpm
 pnpm i
 pnpm run build
 
-cp dist/index.html ../public/
-
 cp -r dist/* ../public/
