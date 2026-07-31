@@ -437,9 +437,9 @@ abstract class BaseRepository extends ServiceEntityRepository
                         $orX->add($this->qb->expr()->eq("$sfield", ":$paramName"));
                     }
                     $this->setQbWhere($orX)->setParameter($paramName, $expr);
-                } elseif ($expr === NULL || strtoupper($expr) == '!NULL') {
+                } elseif ($expr === NULL) {
                     $this->setQbWhere($this->qb->expr()->isNull("$rfield"));
-                } elseif (strtoupper($expr) == '!NULL') {
+                } elseif ($expr === '!NULL') {
                     $this->setQbWhere($this->qb->expr()->isNotNull("$rfield"));
                 } else {
                     $this->setQbWhere("$rfield = :$paramName")->setParameter($paramName, $expr);
@@ -642,7 +642,7 @@ abstract class BaseRepository extends ServiceEntityRepository
     /** @return T */
     public function findOne(array $criteria): object
     {
-        return $this->parseWhere($criteria)->setMaxResult(1)->getFirst();
+        return $this->init()->parseWhere($criteria)->setMaxResult(1)->getFirst();
     }
 
     // =========================================================================
@@ -836,19 +836,22 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function create(array $data): ?object
     {
-        $this->em->beginTransaction();
         try {
             $newEntity = $this->createEntity($data);
             if ($newEntity) {
+                $this->em->beginTransaction();
                 $this->em->persist($newEntity);
                 $this->em->flush();
                 $this->em->commit();
                 return $newEntity;
             }
-            Logger::error("create $this->entityClass entity failed");
             return null;
         } catch (\Exception $e) {
             $this->em->rollback();
+            // Worker 模式下清理 EM 状态，防止脏连接污染后续请求
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
             @Logger::error($e->getMessage());
             return null;
         }
@@ -876,6 +879,9 @@ abstract class BaseRepository extends ServiceEntityRepository
             return $retEntities;
         } catch (\Exception $e) {
             $this->em->rollback();
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
             @Logger::error($e->getMessage());
             return null;
         }
@@ -912,6 +918,9 @@ abstract class BaseRepository extends ServiceEntityRepository
             return $updatedEntity;
         } catch (\Exception $e) {
             $this->em->rollback();
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
             @Logger::error($e->getMessage());
             return null;
         }
@@ -939,6 +948,9 @@ abstract class BaseRepository extends ServiceEntityRepository
             return $entities;
         } catch (\Exception $e) {
             $this->em->rollback();
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
             @Logger::error($e->getMessage());
             return null;
         }
@@ -965,6 +977,9 @@ abstract class BaseRepository extends ServiceEntityRepository
             return true;
         } catch (\Exception $e) {
             $this->em->rollback();
+            if ($this->em->isOpen()) {
+                $this->em->clear();
+            }
             @Logger::error($e->getMessage());
             $this->logSql();
             return false;
