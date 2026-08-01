@@ -49,22 +49,21 @@ class UserController extends BaseController
     public function page(Request $request): JsonResponse
     {
         $params = $request->toArray();
-        $keywords = $params['keywords'] ?? '';
-        if (!empty($keywords)) {
-            $params['username|nickname'] = ["LIKE" => $keywords];
-            unset($params['keywords']);
+        extract($params);
+        $where = [];
+        if (isset($keywords) && strlen($keywords) > 0) {
+            $where['username|nickname'] = ["LIKE" => $keywords];
         }
-        if (isset($params['dept'])) {
+        if (isset($dept) && !empty($dept)) {
             // $dept = $this->deptRepo->find($params['dept']);
-            $params['dept'] = $params['dept'];
+            $where['dept'] = $dept;
         }
 
-        if (isset($params['roleId']) && !empty($params['roleId'])) {
-            $params['r.id'] = $params['roleId'];
-            unset($params['roleId']);
-            $data = $this->userRepo->join('t.userRoles', 'r')->page($params, ["time"]);
+        if (isset($roleId) && !empty($roleId)) {
+            $where['r.id'] = $roleId;
+            $data = $this->userRepo->init()->join('t.userRoles', 'r')->page($where, ["time"]);
         } else {
-            $data = $this->userRepo->init()->page($params, ["time"]);
+            $data = $this->userRepo->init()->page($where, ["time"]);
         }
         return $this->success($data);
     }
