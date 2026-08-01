@@ -434,7 +434,13 @@ abstract class BaseRepository extends ServiceEntityRepository
                     $orX = $this->qb->expr()->orX();
                     foreach ($sfields as $sfield) {
                         $sfield = self::rebuildField($sfield);
-                        $orX->add($this->qb->expr()->eq("$sfield", ":$paramName"));
+                        if ($expr === NULL) {
+                            $orX->add($this->qb->expr()->isNull("$sfield"));
+                        } elseif ($expr === '!NULL') {
+                            $orX->add($this->qb->expr()->isNotNull("$sfield"));
+                        } else {
+                            $orX->add($this->qb->expr()->eq("$sfield", ":$paramName"));
+                        }
                     }
                     $this->setQbWhere($orX)->setParameter($paramName, $expr);
                 } elseif ($expr === NULL) {
