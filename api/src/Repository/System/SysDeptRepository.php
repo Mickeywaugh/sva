@@ -29,7 +29,7 @@ class SysDeptRepository extends BaseRepository
         return SysDept::class;
     }
 
-    public function getList(int $pid = 0): array
+    public function getList(?int $pid = NULL): array
     {
         $sysdeptTree = [];
         $sysdeptList = $this->findBy(["parentId" => $pid]);
@@ -44,10 +44,11 @@ class SysDeptRepository extends BaseRepository
         return $sysdeptTree;
     }
 
-    public function getTree(int $pid = 0): array
+    public function getTree(?int $pid = NULL): array
     {
         $sysdeptTree = [];
-        $sysdeptList = $this->findBy(["parentId" => $pid]);
+
+        $sysdeptList = $this->init()->findEntities(["parent" => $pid]);
 
         foreach ($sysdeptList as $sysdept) {
             $child = $this->getTree($sysdept->getId());
