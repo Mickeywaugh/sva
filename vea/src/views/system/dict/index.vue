@@ -14,7 +14,7 @@
       <div class="toolbar">
         <div class="left-toolbar">
           <el-button-group>
-            <el-button type="primary" v-icon="'vea-o-plus'" @click="openDialog('dict')">{{ $t('common.create') }}</el-button>
+            <el-button type="primary" v-icon="'vea-o-plus'" @click="openDialog('dict')">{{ t('common.create') }}</el-button>
           </el-button-group>
         </div>
         <div class="right-toolbar">
@@ -24,7 +24,7 @@
             </el-form-item>
             <el-form-item>
               <el-button-group>
-                <el-button type="primary" v-icon="'vea-search'" vea-icon="" @click="handleQuery('dict')">{{ $t('common.search') }}</el-button>
+                <el-button type="primary" v-icon="'vea-search'" vea-icon="" @click="handleQuery('dict')">{{ t('common.search') }}</el-button>
               </el-button-group>
             </el-form-item>
           </el-form>
@@ -44,8 +44,10 @@
         <el-table-column label="操作" align="center">
           <template #default="scope">
             <el-button-group>
-              <el-button type="primary" v-icon="'vea-o-edit'" size="small" @click="openDialog('dict', scope.row)">{{ $t('common.edit') }}</el-button>
-              <el-button type="primary" v-icon="'vea-detail'" size="small" @click="switchNode('item', scope.row)">{{ $t('common.data') }} </el-button>
+              <el-button type="primary" v-icon="'vea-o-edit'" size="small"
+                @click="openDialog('dict', scope.row)">{{ t('common.edit') }}</el-button>
+              <el-button type="primary" v-icon="'vea-detail'" size="small" @click="switchNode('item', scope.row)">{{ t('common.data') }}
+              </el-button>
             </el-button-group>
           </template>
         </el-table-column>
@@ -76,8 +78,8 @@
         </el-form>
         <template #footer>
           <div class="dialog-footer">
-            <el-button type="primary" @click="handleSubmit('dict')">{{ $t('common.submit') }}</el-button>
-            <el-button @click="closeDialog()">{{ $t('common.cancel') }}</el-button>
+            <el-button type="primary" @click="handleSubmit('dict')">{{ t('common.submit') }}</el-button>
+            <el-button @click="closeDialog()">{{ t('common.cancel') }}</el-button>
           </div>
         </template>
       </el-drawer>
@@ -88,7 +90,7 @@
       <div class="toolbar">
         <div class="left-toolbar">
           <el-button-group>
-            <el-button type="primary" v-icon="'vea-o-plus'" @click="openDialog('item')">{{ $t('common.create') }}</el-button>
+            <el-button type="primary" v-icon="'vea-o-plus'" @click="openDialog('item')">{{ t('common.create') }}</el-button>
           </el-button-group>
         </div>
         <div class="right-toolbar">
@@ -116,8 +118,10 @@
         <el-table-column label="操作" align="center">
           <template #default="scope">
             <el-button-group>
-              <el-button type="primary" v-icon="'vea-o-edit'" size="small" @click="openDialog('item', scope.row)">{{ $t('common.edit') }}</el-button>
-              <el-button type="primary" v-icon="'vea-o-delete'" size="small" @click="handleDelete('item', scope.row)">{{ $t('common.delete') }}</el-button>
+              <el-button type="primary" v-icon="'vea-o-edit'" size="small"
+                @click="openDialog('item', scope.row)">{{ t('common.edit') }}</el-button>
+              <el-button type="primary" v-icon="'vea-o-delete'" size="small"
+                @click="handleDelete('item', scope.row)">{{ t('common.delete') }}</el-button>
             </el-button-group>
           </template>
         </el-table-column>
