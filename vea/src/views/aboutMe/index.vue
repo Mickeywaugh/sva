@@ -27,6 +27,17 @@
           <ul>
             <li class="tmli" v-for="(point, idx) in item.points" :key="idx">{{ point }}</li>
           </ul>
+          <el-carousel v-if="item.carousels && item.carousels.length" height="320px">
+            <el-carousel-item v-for="(carousel, idx) in item.carousels" :key="idx">
+              <img class="carousel-img" :src="carousel.url" :alt="carousel.title" />
+            </el-carousel-item>
+          </el-carousel>
+          <template #footer>
+            <!-- 站点地址连接,鼠标移上去时展示previewSrc图片 -->
+            <template v-for="gallery in item.gallerys">
+              <el-link type="success" :href="gallery.url" target="_blank" :title="gallery.title">{{ gallery.title }}</el-link>
+            </template>
+          </template>
         </el-card>
       </el-timeline-item>
     </el-timeline>
@@ -34,24 +45,43 @@
 </template>
 
 <script setup lang="ts">
+  // 从本文件同级的 previews 目录导入轮播图片（Vite 静态资源导入）
+  import asIconfont from './previews/as_iconfont.jpeg';
+  import headerPanel from './previews/HeaderPanel.svg';
+  import jbofPanel2U from './previews/jbofPanel.2U.svg';
+  import jbofPanel4U from './previews/jbofPanel.4U.svg';
+
   defineOptions({
     name: "AboutMe",
     inheritAttrs: false,
   });
   const t = useI18n();
 
-  const timelineData = [
+  interface timelineItem {
+    period: string;
+    company: string;
+    points: string[];
+    gallerys?: galleryItem[];
+    carousels?: galleryItem[];
+  }
 
+  interface galleryItem {
+    title: string;
+    url: string;
+  }
+
+  const timelineData = [
     {
       period: '2024-02 ~ Now',
       company: '博应信息技术有限公司 (BoingTech Inc.)',
       points: [
-        '负责公司核心产品数据管理系统(PDM)的全面架构设计，确保系统的高效性与扩展性。',
+        '负责公司核心产品数据管理系统(PDM)的全部架构设计，确保系统的高效性与可扩展性。',
         '负责公司MES系统运维及同OA系统的数据对接工作。',
         '负责常用基础类的开发，如EPC编码，PDF排版等基础类，显著提升了开发团队的工作效率。',
         '推动并实现旧项目的架构优化升级，提升系统效率，提升用户体验，减少开发和运维工时。',
         '推动公司自研应用开发环境和生产环境分离，各项目 APP 系统 Docker 化部署。',
       ],
+      gallerys: [{ title: 'PDM系统', url: 'http://www.mickeywu.cc:8102' }]
     },
     {
       period: '2020-12 ~ 2023-10',
@@ -61,7 +91,14 @@
         '独立完成公司产品运行状态动态面板视图功能的技术方案、结构设计和开发实现（仿真）。',
         '独立完成公司产品基于 OSS 的云存储功能的设计及开发。',
         '积极推动和实现了产品 UI 的升级，将 UI 中的图片升级为图标字体，提高产品 UI 质量水平。',
+        '川源存储产品前后面板仿真及图标字体'
       ],
+      carousels: [
+        { title: 'Header Panel', url: headerPanel },
+        { title: 'JBof Panel 2U', url: jbofPanel2U },
+        { title: 'JBof Panel 4U', url: jbofPanel4U },
+        { title: 'AS iconfont', url: asIconfont }
+      ]
     },
     {
       period: '2018-06 ~ 2020-10',
@@ -77,10 +114,11 @@
       period: '2006-08 ~ 2014-07',
       company: '中国商飞上海飞机制造有限公司 (COMAC SAMC Inc.)',
       points: [
-        '开发凯飞中心质量信息管理系统',
-        '成为一名质量工程师'],
+        '成为一名质量工程师', '开发事业部质量信息管理系统'
+      ],
     },
-  ];
+
+  ] as timelineItem[];
 </script>
 
 <style lang="scss" scoped>
@@ -173,6 +211,14 @@
     padding-left: 0;
     list-style: none;
     counter-reset: timeline;
+  }
+
+  .carousel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #f5f7fa;
+    border-radius: 4px;
   }
 
   .tmli {
