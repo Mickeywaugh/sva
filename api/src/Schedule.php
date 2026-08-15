@@ -10,7 +10,7 @@ use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Symfony\Contracts\Cache\CacheInterface;
 
 #[AsSchedule]
-class Task implements ScheduleProviderInterface
+class Schedule implements ScheduleProviderInterface
 {
     public function __construct(
         private CacheInterface $cache,

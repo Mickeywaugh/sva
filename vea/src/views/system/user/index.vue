@@ -24,7 +24,7 @@
         <div class="right-toolbar">
           <el-form ref="queryFormRef" :model="userTableData.params" :inline="true">
             <el-form-item :label="t('sys.dept.node')" prop="dept">
-              <el-tree-select v-model="userTableData.params.dept" :placeholder="$t('common.please.select', { s: $t('sys.dept.node') })
+              <el-tree-select v-model="userTableData.params.dept" :placeholder="t('common.please.select', { s: t('sys.dept.node') })
                 " :data="deptOptions" filterable check-strictly clearable :render-after-expand="false" style="width: 180px;" />
             </el-form-item>
             <el-form-item :label="t('common.keywords')" prop="keywords">
@@ -66,8 +66,9 @@
         <el-table-column :label="t('sys.user.mobile')" align="center" prop="mobile" width="120" />
         <el-table-column :label="t('common.status')" align="center" prop="status" width="90">
           <template #default="{ row }">
-            <el-switch v-model="row.status" :active-value="1" :inactive-value="0" inline-prompt :active-text="$t('common.enable')"
-              :inactive-text="$t('common.disable')" :before-change="() => handleFieldChange(row as SysUserItem, { status: Number(!row.status) })" />
+            <el-switch v-model="row.status" :active-value="1" :inactive-value="0" inline-prompt :active-text="t('common.enable')"
+              :inactive-text="t('common.disable')"
+              :before-change="() => handleFieldChange(row as SysUserItem, { status: Number(!row.status) })" />
           </template>
         </el-table-column>
         <el-table-column :label="t('common.createTime')" align="center" prop="createTime" width="180" />
@@ -96,44 +97,44 @@
     <!-- 用户表单 -->
     <el-drawer v-model="dialog.visible" :title="dialog.title" append-to-body @close="handleCloseDialog">
       <el-form ref="userFormRef" :model="dialog.formData" :rules="rules" label-width="90px">
-        <el-form-item :label="$t('sys.user.name')" prop="username">
+        <el-form-item :label="t('sys.user.name')" prop="username">
           <el-input v-model="dialog.formData.username" :readonly="!!dialog.formData.id"
-            :placeholder="$t('common.please.input', { s: $t('sys.user.name') })" />
+            :placeholder="t('common.please.input', { s: t('sys.user.name') })" />
         </el-form-item>
 
-        <el-form-item :label="$t('sys.user.nickName')" prop="nickname">
-          <el-input v-model="dialog.formData.nickname" :placeholder="$t('common.please.input', { s: $t('sys.user.nickName') })
+        <el-form-item :label="t('sys.user.nickName')" prop="nickname">
+          <el-input v-model="dialog.formData.nickname" :placeholder="t('common.please.input', { s: t('sys.user.nickName') })
             " />
         </el-form-item>
 
-        <el-form-item :label="$t('sys.user.gender')" prop="gender">
+        <el-form-item :label="t('sys.user.gender')" prop="gender">
           <Dict v-model="dialog.formData.gender" type="radio" code="gender" />
         </el-form-item>
 
-        <el-form-item :label="$t('sys.role.node')" prop="roleIds">
-          <el-select v-model="dialog.formData.roleIds" multiple :placeholder="$t('common.please.select')">
+        <el-form-item :label="t('sys.role.node')" prop="roleIds">
+          <el-select v-model="dialog.formData.roleIds" multiple :placeholder="t('common.please.select')">
             <el-option v-for="item in roleOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
 
-        <el-form-item :label="$t('sys.dept.node')" prop="dept">
-          <el-tree-select v-model="dialog.formData.dept" :placeholder="$t('common.please.select', { s: $t('sys.dept.node') })
+        <el-form-item :label="t('sys.dept.node')" prop="dept">
+          <el-tree-select v-model="dialog.formData.dept" :placeholder="t('common.please.select', { s: t('sys.dept.node') })
             " :data="deptOptions" filterable check-strictly :render-after-expand="false" />
         </el-form-item>
 
-        <el-form-item :label="$t('sys.user.mobile')" prop="mobile">
-          <el-input v-model="dialog.formData.mobile" :placeholder="$t('common.please.input', { s: $t('sys.user.mobile') })
+        <el-form-item :label="t('sys.user.mobile')" prop="mobile">
+          <el-input v-model="dialog.formData.mobile" :placeholder="t('common.please.input', { s: t('sys.user.mobile') })
             " maxlength="11" />
         </el-form-item>
 
-        <el-form-item :label="$t('sys.user.email')" prop="email">
-          <el-input v-model="dialog.formData.email" :placeholder="$t('common.please.input', { s: $t('sys.user.email') })
+        <el-form-item :label="t('sys.user.email')" prop="email">
+          <el-input v-model="dialog.formData.email" :placeholder="t('common.please.input', { s: t('sys.user.email') })
             " maxlength="50" />
         </el-form-item>
 
-        <el-form-item :label="$t('common.status')" prop="status">
-          <el-switch v-model="dialog.formData.status" :active-value="1" :inactive-value="0" inline-prompt :active-text="$t('common.enable')"
-            :inactive-text="$t('common.disable')" />
+        <el-form-item :label="t('common.status')" prop="status">
+          <el-switch v-model="dialog.formData.status" :active-value="1" :inactive-value="0" inline-prompt :active-text="t('common.enable')"
+            :inactive-text="t('common.disable')" />
         </el-form-item>
       </el-form>
 

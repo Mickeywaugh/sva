@@ -86,8 +86,8 @@
 
       <template #footer>
         <div class="dialog-footer">
-          <el-button type="primary" @click="handleSubmit">{{ $t('common.submit') }}</el-button>
-          <el-button @click="handleCloseDialog">{{ $t('common.cancel') }}</el-button>
+          <el-button type="primary" @click="handleSubmit">{{ t('common.submit') }}</el-button>
+          <el-button @click="handleCloseDialog">{{ t('common.cancel') }}</el-button>
         </div>
       </template>
     </el-dialog>

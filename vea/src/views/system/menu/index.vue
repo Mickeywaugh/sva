@@ -4,7 +4,7 @@
       <div class="toolbar">
         <div class="left-toolbar">
           <el-button v-hasPerm="['sys:menu:add']" type="success" v-icon="'vea-o-plus'" @click="handleOpenDialog(0)">
-            {{ $t("common.create") }}
+            {{ t("common.create") }}
           </el-button>
         </div>
         <div class="right-toolbar">
@@ -62,14 +62,14 @@
             <el-button-group>
               <el-button v-if="[MenuTypeEnum.CATALOG, MenuTypeEnum.MENU].includes(row.type)" v-hasPerm="['sys:menu:add']" type="primary"
                 size="small" @click.stop="handleOpenDialog(row.id)">
-                <vea-icon icon-class="vea-o-plus" />{{ $t("common.create") }}
+                <vea-icon icon-class="vea-o-plus" />{{ t("common.create") }}
               </el-button>
               <el-button v-hasPerm="['sys:menu:edit']" type="primary" size="small" @click.stop="handleOpenDialog(undefined, row.id)">
-                <vea-icon icon-class="vea-o-edit" />{{ $t("common.edit") }}
+                <vea-icon icon-class="vea-o-edit" />{{ t("common.edit") }}
               </el-button>
               <el-button v-hasPerm="['sys:menu:delete']" type="warning" size="small" @click.stop="handleDelete(row.id)"><vea-icon
                   icon-class="vea-o-delete" />
-                {{ $t("common.delete") }}
+                {{ t("common.delete") }}
               </el-button>
             </el-button-group>
           </template>
@@ -93,10 +93,10 @@
         </el-form-item>
         <el-form-item :label="t('sys.menu.type')" prop="type">
           <el-radio-group v-model="dialog.formData.type" @change="handleMenuTypeChange">
-            <el-radio-button :value="1">{{ $t("sys.menu.catalog") }}</el-radio-button>
-            <el-radio-button :value="2">{{ $t("sys.menu.node") }}</el-radio-button>
-            <el-radio-button :value="4">{{ $t("sys.menu.button") }}</el-radio-button>
-            <el-radio-button :value="3">{{ $t("sys.menu.extlink") }}</el-radio-button>
+            <el-radio-button :value="1">{{ t("sys.menu.catalog") }}</el-radio-button>
+            <el-radio-button :value="2">{{ t("sys.menu.node") }}</el-radio-button>
+            <el-radio-button :value="4">{{ t("sys.menu.button") }}</el-radio-button>
+            <el-radio-button :value="3">{{ t("sys.menu.extlink") }}</el-radio-button>
           </el-radio-group>
         </el-form-item>
 
@@ -206,10 +206,10 @@
         <el-form-item v-if="dialog.formData.type === MenuTypeEnum.CATALOG" :label="t('sys.menu.alwaysShowRoot')">
           <template #label>
             <div>
-              {{ $t("sys.menu.alwaysShow") }}
+              {{ t("sys.menu.alwaysShow") }}
               <el-tooltip placement="bottom" effect="light">
-                <template #content>{{ $t("common.yes") }}：{{ $t("sys.menu.rootShowCatalog") }}
-                  <br />{{ $t("common.no") }}：{{
+                <template #content>{{ t("common.yes") }}：{{ t("sys.menu.rootShowCatalog") }}
+                  <br />{{ t("common.no") }}：{{
                     t("sys.menu.rootShowRoute")
                   }}
                 </template>
@@ -257,7 +257,7 @@
       <template #footer>
         <div class="dialog-footer">
           <el-button type="primary" @click="handleSubmit">{{ t("common.submit") }}</el-button>
-          <el-button @click="handleCloseDialog">{{ $t("common.cancel") }}</el-button>
+          <el-button @click="handleCloseDialog">{{ t("common.cancel") }}</el-button>
         </div>
       </template>
     </el-drawer>
