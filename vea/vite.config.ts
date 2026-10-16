@@ -130,6 +130,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           "col",
           "color-picker",
           "config-provider",
+          "collapse-transition",
           "date-picker",
           "descriptions",
           "descriptions-item",
@@ -162,6 +163,7 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           "radio",
           "radio-button",
           "radio-group",
+          "result",
           "row",
           "scrollbar",
           "select",
@@ -204,16 +206,18 @@ export default defineConfig(({ mode }: ConfigEnv): UserConfig => {
           chunkFileNames: "js/[name].[hash].js",
           // 用于输出静态资源的命名
           assetFileNames: (assetInfo: any) => {
-            if (!assetInfo.name) {
+            // Vite 8 (Rolldown) 该字段为 names 数组，旧写法 assetInfo.name 恒为 undefined
+            const assetName = assetInfo.names?.[0];
+            if (!assetName) {
               return "assets/[name].[hash][extname]";
             }
-            const info = assetInfo.name.split(".");
+            const info = assetName.split(".");
             let extType = info[info.length - 1];
-            if (/\.(mp4|webm|ogg|mp3|wav|flac|aac)(\?.*)?$/i.test(assetInfo.name)) {
+            if (/\.(mp4|webm|ogg|mp3|wav|flac|aac)(\?.*)?$/i.test(assetName)) {
               extType = "media";
-            } else if (/\.(png|jpe?g|gif|svg)(\?.*)?$/.test(assetInfo.name)) {
+            } else if (/\.(png|jpe?g|gif|svg)(\?.*)?$/.test(assetName)) {
               extType = "img";
-            } else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(assetInfo.name)) {
+            } else if (/\.(woff2?|eot|ttf|otf)(\?.*)?$/i.test(assetName)) {
               extType = "fonts";
             }
             return `${extType}/[name].[hash].[ext]`;
