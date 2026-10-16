@@ -27,6 +27,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      * @var class-string<T>
      */
     protected ?string $entityClass = null;
+    protected ManagerRegistry $registry;
     protected ?EntityManagerInterface $em = null;
     protected bool $debug = false;
     protected bool $isLogSql = true;
@@ -63,6 +64,7 @@ abstract class BaseRepository extends ServiceEntityRepository
     public function __construct(ManagerRegistry $registry, ?string $entityClass = "")
     {
         $this->entityClass = $entityClass ?: static::getEntityClass();
+        $this->registry = $registry;
         parent::__construct($registry, $this->entityClass);
         $this->em = $this->getEntityManager();
         $this->init();
@@ -70,10 +72,50 @@ abstract class BaseRepository extends ServiceEntityRepository
 
     public function __destruct()
     {
-        $this->em->close();
+        // 注意：不能 close() EntityManager。Repository 是容器单例，生命周期与 worker 进程一致；
+        // 一旦在请求中途被 GC 触发 __destruct 而 close 共享 EM，后续所有请求都会报 "EntityManager is closed"。
         $this->em = null;
         $this->qb = null;
         $this->entityClass = null;
+    }
+
+    /**
+     * Worker 模式下确保 EntityManager 可用。
+     * flush 异常会使 EntityManager 进入 closed（终态，无法重开），统一通过 registry 重建：
+     * 容器中 EM 服务为 lazy ghost，resetManager 后所有持有该服务的对象自动指向全新实例。
+     */
+    protected function ensureOpen(): void
+    {
+        if ($this->em !== null && $this->em->isOpen()) {
+            return;
+        }
+        Logger::log('EntityManager is closed, reset manager to recover.');
+        try {
+            $this->registry->resetManager();
+            $this->em = $this->registry->getManagerForClass($this->entityClass);
+        } catch (\Throwable $e) {
+            Logger::error('EntityManager reset failed: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * 写事务失败后的统一收尾：安全回滚 + 清理 UOW；若 EM 已被 flush 异常关闭则重建。
+     * 保证 worker 下本次及后续请求不会持续卡在 "EntityManager is closed"。
+     */
+    protected function recoverAfterFlushError(): void
+    {
+        try {
+            if ($this->em !== null && $this->em->isOpen()) {
+                if ($this->em->getConnection()->isTransactionActive()) {
+                    $this->em->rollback();
+                }
+                $this->em->clear();
+                return;
+            }
+        } catch (\Throwable $e) {
+            Logger::error('rollback/clear failed: ' . $e->getMessage());
+        }
+        $this->ensureOpen();
     }
 
     // =========================================================================
@@ -139,7 +181,36 @@ abstract class BaseRepository extends ServiceEntityRepository
 
     public function getEm(): EntityManagerInterface
     {
+        $this->ensureOpen();
         return $this->em;
+    }
+
+    /**
+     * 覆写父类直连 EntityManager 的方法：使用前确保可用（closed 时自动重建）。
+     * 与父类实现等价，仅增加 Worker 模式下的自愈入口。
+     */
+    public function find(mixed $id, LockMode|int|null $lockMode = null, int|null $lockVersion = null): object|null
+    {
+        $this->ensureOpen();
+        return parent::find($id, $lockMode, $lockVersion);
+    }
+
+    public function findBy(array $criteria, array|null $orderBy = null, int|null $limit = null, int|null $offset = null): array
+    {
+        $this->ensureOpen();
+        return parent::findBy($criteria, $orderBy, $limit, $offset);
+    }
+
+    public function findOneBy(array $criteria, array|null $orderBy = null): object|null
+    {
+        $this->ensureOpen();
+        return parent::findOneBy($criteria, $orderBy);
+    }
+
+    public function count(array $criteria = []): int
+    {
+        $this->ensureOpen();
+        return parent::count($criteria);
     }
 
     public function getQueryBuiler(): ?QueryBuilder
@@ -182,6 +253,8 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function init(): static
     {
+        // 查询入口统一自愈：若上个请求 flush 异常遗留 closed EM，这里重建后再查询
+        $this->ensureOpen();
         $this->qb = $this->createQueryBuilder('t')->resetDQLParts(["where", "set", "join"]);
         $this->whereCounter = 0;
         $this->whereCond = "AND";
@@ -510,9 +583,6 @@ abstract class BaseRepository extends ServiceEntityRepository
         return $this->qb;
     }
 
-    // =========================================================================
-    // 返回 array 的方法
-    // =========================================================================
 
     /**
      * @param array $where
@@ -805,13 +875,14 @@ abstract class BaseRepository extends ServiceEntityRepository
     /**
      * @param array $filter
      * @param array $props
+     * @param bool $update
      * @return ?T
      */
-    public function findOrCreate(array $filter, array $props = []): ?object
+    public function findOrCreate(array $filter, array $props = [], bool $update = true): ?object
     {
         $entity = $this->findOneBy($filter);
         if ($entity) {
-            return $this->updateEntity($entity, $props, true);
+            return $this->updateEntity($entity, $update ? $props : [], true);
         } else {
             return $this->createEntity($filter + $props, true);
         }
@@ -842,6 +913,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function create(array $data): ?object
     {
+        $this->ensureOpen();
         try {
             $newEntity = $this->createEntity($data);
             if ($newEntity) {
@@ -853,11 +925,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             }
             return null;
         } catch (\Exception $e) {
-            $this->em->rollback();
-            // Worker 模式下清理 EM 状态，防止脏连接污染后续请求
-            if ($this->em->isOpen()) {
-                $this->em->clear();
-            }
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return null;
         }
@@ -870,6 +938,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function batchCreate(array $entityData): ?ArrayCollection
     {
+        $this->ensureOpen();
         try {
             $retEntities = new ArrayCollection();
             $this->em->beginTransaction();
@@ -884,10 +953,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit();
             return $retEntities;
         } catch (\Exception $e) {
-            $this->em->rollback();
-            if ($this->em->isOpen()) {
-                $this->em->clear();
-            }
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return null;
         }
@@ -899,7 +965,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      * @param array $data
      * @return ?T
      */
-    public function update($filter, array $data): ?object
+    public function update(mixed $filter, array $data): ?object
     {
         // 获取更新实体
         // $filter为字符表示根据主键id查询获取实体
@@ -915,6 +981,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             Logger::log("filter is $filter");
             return null;
         }
+        $this->ensureOpen();
         try {
             $this->em->beginTransaction();
             $updatedEntity = $this->updateEntity($existEntity, $data);
@@ -923,10 +990,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit();
             return $updatedEntity;
         } catch (\Exception $e) {
-            $this->em->rollback();
-            if ($this->em->isOpen()) {
-                $this->em->clear();
-            }
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return null;
         }
@@ -941,6 +1005,7 @@ abstract class BaseRepository extends ServiceEntityRepository
     public function batchUpdate(mixed $entities, array $updateValues = []): mixed
     {
         if (empty($entities)) return $entities;
+        $this->ensureOpen();
         try {
             $this->em->beginTransaction();
             foreach ($entities as &$entity) {
@@ -953,10 +1018,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit();
             return $entities;
         } catch (\Exception $e) {
-            $this->em->rollback();
-            if ($this->em->isOpen()) {
-                $this->em->clear();
-            }
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return null;
         }
@@ -970,6 +1032,7 @@ abstract class BaseRepository extends ServiceEntityRepository
     public function delete(array $ids): bool
     {
         if (!$ids) return false;
+        $this->ensureOpen();
         try {
             $this->em->beginTransaction();
             foreach ($ids as $id) {
@@ -982,10 +1045,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit(); //展示站点不提交事务
             return true;
         } catch (\Exception $e) {
-            $this->em->rollback();
-            if ($this->em->isOpen()) {
-                $this->em->clear();
-            }
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             $this->logSql();
             return false;
@@ -999,6 +1059,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function transactionRemove($entity): bool
     {
+        $this->ensureOpen();
         try {
             $this->em->beginTransaction();
             $this->em->remove($entity);
@@ -1006,7 +1067,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit();
             return true;
         } catch (\Exception $e) {
-            $this->em->rollback();
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return false;
         }
@@ -1019,16 +1080,12 @@ abstract class BaseRepository extends ServiceEntityRepository
      * */
     public function flush(mixed $entities): mixed
     {
-        // 检查 EntityManager 是否关闭，关闭则重新获取
-        if (!$this->em->isOpen()) {
-            Logger::log("em is closed, reopen it.");
-            $this->em = $this->getEntityManager();
-            return null;
-        }
         if (!$entities) {
             Logger::error("flush entities is empty");
             return null;
         };
+        // EntityManager 若已 closed（上个请求 flush 异常遗留等）：先重建再执行，不再静默丢弃本次写入
+        $this->ensureOpen();
         $this->em->beginTransaction();
         try {
             if (is_countable($entities)) {
@@ -1042,7 +1099,7 @@ abstract class BaseRepository extends ServiceEntityRepository
             $this->em->commit();
             return $entities;
         } catch (\Exception $e) {
-            $this->em->rollback();
+            $this->recoverAfterFlushError();
             @Logger::error($e->getMessage());
             return null;
         }
