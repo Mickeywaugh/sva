@@ -48,7 +48,7 @@ class SysDeptRepository extends BaseRepository
     {
         $sysdeptTree = [];
 
-        $sysdeptList = $this->init()->findEntities(["parent" => $pid]);
+        $sysdeptList = $this->findEntities(["parent" => $pid]);
 
         foreach ($sysdeptList as $sysdept) {
             $child = $this->getTree($sysdept->getId());

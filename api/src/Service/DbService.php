@@ -7,8 +7,9 @@ use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Query\QueryBuilder;
 use Doctrine\DBAL\Schema\AbstractSchemaManager;
 use Doctrine\DBAL\Connection;
+use Symfony\Contracts\Service\ResetInterface;
 
-class DbService
+class DbService implements ResetInterface
 {
   private Connection $conn;
   private mixed $table;
@@ -18,6 +19,8 @@ class DbService
   private AbstractSchemaManager $schemaManager;
   private bool $debug = false;
   protected bool $isLogSql = true;
+  /** 字段名驼峰转下划线开关；查询 SQL Server 等外部表（列名为驼峰）时置 false 跳过转换 */
+  public static bool $snakeCase = true;
 
   // 支持的查询方法
   protected array $exprs = [
@@ -86,11 +89,30 @@ class DbService
 
   public function resetQueryBuilder(): static
   {
+    $this->reset();
+    return $this;
+  }
+
+  /**
+   * 复位到刚 table() 出来的状态：只有 from + select(*)，没有条件、排序、分页和绑定参数。
+   */
+  public function reset(): void
+  {
+    if ($this->qb === null) return; // __destruct 之后不再处理
+
     $this->qb->resetWhere();
     $this->qb->resetOrderBy();
     $this->qb->resetGroupBy();
     $this->qb->resetHaving();
-    return $this;
+    $this->qb->select('*');
+    $this->qb->setParameters([]);
+    $this->qb->setMaxResults(null);
+    $this->qb->setFirstResult(0);
+
+    $this->whereCounter = 0;
+    $this->whereCond = 'AND';
+    $this->debug = false;
+    $this->isLogSql = true;
   }
 
   public function getQueryBuilder(): ?QueryBuilder
@@ -386,7 +408,11 @@ class DbService
 
   public function getResult(): array
   {
-    return $this->logSql()->qb->fetchAllAssociative();
+    try {
+      return $this->logSql()->qb->fetchAllAssociative();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getValue(string $field)
@@ -397,27 +423,47 @@ class DbService
 
   public function getCount()
   {
-    return $this->logSql()->qb->select("COUNT(*) AS count")->fetchOne();
+    try {
+      return $this->logSql()->qb->select("COUNT(*) AS count")->fetchOne();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getMax(string $field = 'id')
   {
-    return $this->logSql()->qb->select("MAX($field) AS max")->fetchOne();
+    try {
+      return $this->logSql()->qb->select("MAX($field) AS max")->fetchOne();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getMin(string $field = 'id')
   {
-    return $this->logSql()->qb->select("MIN($field) AS min")->fetchOne();
+    try {
+      return $this->logSql()->qb->select("MIN($field) AS min")->fetchOne();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getSum(string $field = 'id')
   {
-    return $this->logSql()->qb->select("SUM($field) AS sum")->fetchOne();
+    try {
+      return $this->logSql()->qb->select("SUM($field) AS sum")->fetchOne();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getAvg(string $field = 'id')
   {
-    return $this->logSql()->qb->select("AVG($field) AS avg")->fetchOne();
+    try {
+      return $this->logSql()->qb->select("AVG($field) AS avg")->fetchOne();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getFirst()
@@ -428,10 +474,14 @@ class DbService
 
   public function find(int $id, ?string $pk = "id")
   {
-    return $this->qb
-      ->where(sprintf('%s = :id', $pk))
-      ->setParameter('id', $id)
-      ->fetchAssociative() ?: null;
+    try {
+      return $this->qb
+        ->where(sprintf('%s = :id', $pk))
+        ->setParameter('id', $id)
+        ->fetchAssociative() ?: null;
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getColumn(string $field): array
@@ -448,30 +498,42 @@ class DbService
 
   public function update(array $data): int
   {
-    $this->qb->update($this->table);
-    foreach ($data as $key => $value) {
-      $key = $this->toSnakeCase($key);
-      $this->qb->set($key, ":$key")->setParameter($key, $value);
+    try {
+      $this->qb->update($this->table);
+      foreach ($data as $key => $value) {
+        $key = $this->toSnakeCase($key);
+        $this->qb->set($key, ":$key")->setParameter($key, $value);
+      }
+      return $this->qb->executeStatement();
+    } finally {
+      $this->reset();
     }
-    return $this->qb->executeStatement();
   }
 
   // 插入数据
   public function insert(array $data): int
   {
-    // 设置要插入的数据
-    foreach ($data as $field => $value) {
-      $field = self::toSnakeCase($field);
-      $this->qb->setValue($field, ":$field")->setParameter($field, $value);
+    try {
+      // 设置要插入的数据
+      foreach ($data as $field => $value) {
+        $field = self::toSnakeCase($field);
+        $this->qb->setValue($field, ":$field")->setParameter($field, $value);
+      }
+      // 执行插入并返回受影响的行数
+      return $this->qb->insert($this->table)->executeStatement();
+    } finally {
+      $this->reset();
     }
-    // 执行插入并返回受影响的行数
-    return $this->qb->insert($this->table)->executeStatement();
   }
 
   // 删除数据
   public function delete(): int
   {
-    return $this->qb->delete($this->table)->executeStatement();
+    try {
+      return $this->qb->delete($this->table)->executeStatement();
+    } finally {
+      $this->reset();
+    }
   }
 
   public function getDbTables(string $prefix = ""): array
@@ -490,15 +552,22 @@ class DbService
     return $tables;
   }
 
-  // 驼峰转下划线
+  // 驼峰转下划线（DbService::$snakeCase=false 时原样返回，字段名保持传入值）
   private static function toSnakeCase(string $input): string
   {
+    if (!self::$snakeCase) return $input;
     return strtolower(preg_replace(['/([a-z\d])([A-Z])/', '/([^_])([A-Z][a-z])/'], '$1_$2', $input));
   }
 
   public function debug(): self
   {
     $this->debug = true;
+    return $this;
+  }
+
+  public function camelCase(): self
+  {
+    $this->snakeCase = false;
     return $this;
   }
 
