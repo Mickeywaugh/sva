@@ -15,7 +15,7 @@
         <el-menu-item :index="resolvePath(onlyOneChild.path)" :class="{ 'submenu-title-noDropdown': !isNest }">
           <template v-if="onlyOneChild.meta">
             <vea-icon :icon-class="onlyOneChild.meta.icon ? onlyOneChild.meta?.icon : 'vea-o-menu'"></vea-icon>
-            <span v-if="onlyOneChild.meta.title" class="ml-1">
+            <span v-if="onlyOneChild.meta.title" class="ml-1" :title="translateRouteTitle(onlyOneChild.meta.title)">
               {{ translateRouteTitle(onlyOneChild.meta.title) }}
             </span>
           </template>
@@ -28,7 +28,7 @@
       <template #title>
         <template v-if="item.meta">
           <vea-icon :icon-class="item.meta ? item.meta.icon : 'vea-o-menu'"></vea-icon>
-          <span v-if="item.meta.title" class="ml-1">
+          <span v-if="item.meta.title" class="ml-1" :title="translateRouteTitle(item.meta.title)">
             {{ translateRouteTitle(item.meta.title) }}
           </span>
         </template>

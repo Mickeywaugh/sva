@@ -1,0 +1,1107 @@
+<?xml version="1.0" encoding="utf8"?>
+<!-- 
+	* Author: Mickey Wu <Mickey dot Wu at accelstor dot com>
+	* Copyright (c) 2022 AccelStor Ltd.  All rights reserved.
+ -->
+<svg version="1.1" id="JBOF_panel_2U_svg" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+	 x="0px" y="0px" viewBox="0 0 2400 900" style="enable-background:new 0 0 2400 900;" width="100%" height="100%"
+	 xml:space="preserve">]
+<style>
+	/* interface panel svg  */
+	svg :root {
+		--power: #a2a2a2;
+		--active: #a2a2a2;
+		--pCount: 0;
+		--aCount: 0;
+		--panelStroke: #000000;
+	}
+
+	@keyframes flick {
+		0% {	opacity: 0;		}
+		50% {	opacity: 0.6;	}
+		100% {	opacity: 1;		}
+	}
+
+	/* Safari 与 Chrome */
+	@-webkit-keyframes flick {
+		0% {	opacity: 0;		}
+		50% {	opacity: 0.6;	}
+		100% {	opacity: 1;		}
+	}
+
+	@keyframes flickGreen {
+		from {
+			fill: var(--active);
+		}
+
+		to {
+			fill: #00ff00;
+		}
+	}
+
+	/* Safari 与 Chrome */
+	@-webkit-keyframes flickGreen {
+		from {
+			fill: var(--active);
+		}
+
+		to {
+			fill: #00ff00;
+		}
+	}
+
+	@keyframes breath {
+		0% {
+			opacity: 0.1;
+		}
+
+		50% {
+			opacity: 1;
+		}
+
+		100% {
+			opacity: 0.1;
+		}
+	}
+
+	/* Safari 与 Chrome */
+	@-webkit-keyframes breath {
+		0% {
+			opacity: 0.1;
+		}
+
+		50% {
+			opacity: 1;
+		}
+
+		100% {
+			opacity: 0.1;
+		}
+	}
+	
+	.devices {
+		opacity: 1;
+	}
+
+	.devices:hover {
+		opacity: 0.85;
+	}
+
+	.devices:active {
+		opacity: 1;
+	}
+
+	.ledFlick {
+		animation: flick 0.6s ease infinite;
+		-webkit-animation: flick 0.6s ease infinite;
+	}
+    /* powerOff */
+	.led_0 {
+		fill: #787878;
+	}
+	/* powerOn */
+	.led_1 {
+		fill: #00ff00;
+	}
+	/* error */
+	.led_2 {
+		fill: #ff3e3e;
+	}
+
+	.led_trigger{
+		fill:transparent;
+	}
+
+	.with_jbof{
+		fill: transparent;
+		stroke: #bd3f32;
+		stroke-width: 2;
+	}
+	
+	.with_jbof:hover{
+		cursor: pointer;
+		stroke: #f16529;
+		stroke-width: 2;
+	}
+	
+	.with_trigger{
+		cursor: pointer;
+		fill: transparent;
+		stroke-width: 1;
+		stroke: #bd3f32;
+	}
+
+	.with_trigger:hover{
+		stroke-width: 2;
+		stroke: #f16529;
+	}
+	
+	.click_able{
+		cursor: pointer;
+	}
+
+	.raids_panel_bg {
+		fill: #262626;
+		stroke-width: 2;
+		stroke-miterlimit: 10;
+	}
+
+	.raids_panel_hole {
+		fill: #1d1d1d;
+		stroke: #808080;
+		stroke-miterlimit: 10;
+	}
+
+	.grid_panel {
+		fill: #333333;
+		stroke: #000000;
+		stroke-miterlimit: 10;
+	}
+
+	.grid_hole {
+		fill: #1A222A;
+		stroke: #4D4D4D;
+		stroke-miterlimit: 10;
+	}
+
+	.pci_panel {
+		fill: #8D8D8D;
+		stroke: #7B7B7B;
+		stroke-width: 2;
+		stroke-linejoin: round;
+		border-radius: 8px;
+	}
+
+	.handle_logo_frame {
+		fill: #D7D7D7;
+		stroke: #999999;
+		stroke-miterlimit: 10;
+	}
+
+	.panel_bg {
+		fill: #2B2B2B;
+	}
+
+	.slot_label {
+		font-size: 21px;
+		font-family: 'Microsoft YaHei', 'Arial', 'Lucida Grande', 'sans-serif';
+		fill: #8c8c8c;
+		font-weight: normal;
+	}
+
+	.as_blue {
+		fill: #3579ff;
+	}
+
+	.blue1 {
+		fill: #8ABEFF;
+	}
+
+	.hide {
+		display: none;
+	}
+
+	.show {
+		display: normal;
+	}
+
+	.preset{
+		opacity: 1;
+		--panelStroke: #808080;
+	}
+
+	.st1 {
+		fill: #505050;
+	}
+
+	.st2 {
+		fill: #cccccc;
+		enable-background: new;
+	}
+
+	.st3 {
+		fill: #787878;
+	}+
+
+	.st4 {
+		stroke: #808080;
+		stroke-miterlimit: 10;
+	}
+
+	.st5 {
+		fill: #666666
+	}
+
+	.st6 {
+		fill: #323232;
+	}
+
+	.st7 {
+		fill: #a2a2a2;
+	}
+
+	.st8 {
+		fill: none;
+		stroke: #e4e4e4;
+		stroke-miterlimit: 10;
+	}
+
+	.st9{
+		fill: #333333;
+		stroke: #010101;
+		stroke-miterlimit: 10;
+	}
+	
+	.st10{
+		fill:#FFFFFF ;
+	}
+
+	.st11{
+		border-radius:3px;
+		fill:none;
+		stroke:#8e8e8e;
+		stroke-width:2;
+	}
+
+	.st12{
+		border-radius:3px;
+		fill:#D7D7D7;
+		stroke:#8e8e8e;
+		stroke-width:2;
+	}
+	
+	.ipmilabel_bg {
+		fill: #d2ff75;
+	}
+
+	.disk_group-1 {
+		opacity: 0.75;
+		--panelStroke: url(#linear1);
+		--strokAnimation:infinite;
+	}
+
+	.disk_group0 {
+		--panelStroke: #0063c6;
+	}
+
+	.disk_group1 {
+		--panelStroke: #009323;
+	}
+
+	.disk_led00 {
+		--power: #505050;
+		--active: #505050;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.disk_led01 {
+		--power: #505050;
+		--active: #1a6aff;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.disk_led10 {
+		--power: #00ff00;
+		--active: #505050;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.disk_led11 {
+		--power: #505050;
+		--active: #1a6aff;
+		--pCount: 0;
+		--aCount: 0;
+	}
+	/*for disk identify */
+	.disk_led21 {
+		--power: #ff0000;
+		--active: #1a6aff;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	/* ethernet 1G */
+	.eth1g_led00 {
+		--power: #505050;
+		--active: #505050;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.eth1g_led01 {
+		--power: #505050;
+		--active: #ffa980;
+		--pCount: 0;
+		--aCount: infinite;
+	}
+
+	.eth1g_led10 {
+		--power: #ff5900;
+		--active: #505050;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	.eth1g_led11 {
+		--power: #ff5900;
+		--active: #ffa980;
+		--pCount: infinite;
+		--aCount: infinite;
+	}
+
+	/* ethernet 10G led style */
+	.eth10g_led00 {
+		--power: #505050;
+		--active: #505050;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.eth10g_led01 {
+		--power: #505050;
+		--active: #00ff00;
+		--pCount: 0;
+		--aCount: infinite;
+	}
+
+	.eth10g_led10 {
+		--power: #ff5900;
+		--active: #505050;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	.eth10g_led11 {
+		--power: #ff5900;
+		--active: #00ff00;
+		--aCount: infinite;
+		--pCount: infinite;
+	}
+
+	/* fibre channel led style */
+	.fcport_led00 {
+		--power: #949410;
+		--active: #a2b16f;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.fcport_led01 {
+		--power: #949410;
+		--active: #ff5900;
+		--pCount: 0;
+		--aCount: infinite;
+	}
+
+	.fcport_led10 {
+		--power: #949410;
+		--active: #a2b16f;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	.fcport_led11 {
+		--power: #00ff00;
+		--active: #ff5900;
+		--aCount: infinite;
+		--pCount: infinite;
+	}
+
+	/* iSCSI 1G led style*/
+	.iscsi_led00 {
+		--power: #505050;
+		--active: #505050;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.iscsi_led01 {
+		--power: #505050;
+		--active: #00ff00;
+		--pCount: 0;
+		--aCount: infinite;
+	}
+
+	.iscsi_led10 {
+		--power: #505050;
+		--active: #505050;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	.iscsi_led11 {
+		--power: #00ff00;
+		--active: #00ff00;
+		--pCount: infinite;
+		--aCount: infinite;
+	}
+
+	/* infinite band led style */
+	.ib_led00 {
+		--power: #c0c0c0;
+		--active: #c0c0c0;
+		--pCount: 0;
+		--aCount: 0;
+	}
+
+	.ib_led01 {
+		--power: #c0c0c0;
+		--active: #80ff80;
+		--pCount: 0;
+		--aCount: infinite;
+	}
+
+	.ib_led10 {
+		--power: #80ff80;
+		--active: #c0c0c0;
+		--pCount: infinite;
+		--aCount: 0;
+	}
+
+	.ib_led11 {
+		--power: #80ff80;
+		--active: #80ff80;
+		--pCount: infinite;
+		--aCount: infinite;
+	}
+
+	.pws_led00 {
+		--power: #787878;
+	}
+
+	.pws_led10 {
+		--power: #80ff80;
+	}
+
+	.pws_led20 {
+		--power: #ff5900;
+	}
+
+	.sas_led00{
+		--power: #787878;
+	}
+	</style>
+<defs>
+		<linearGradient id="linear1" x1="50%" y1="51%" x2="50%" y2="49%">
+			<stop offset="0%" stop-color="#0063c6" />
+			<stop offset="100%" stop-color="#009323" />
+		</linearGradient>
+		<linearGradient id="radialr1" gradientUnits="userSpaceOnUse" x1="0" y1="94" x2="0" y2="-94">
+			<stop offset="0" style="stop-color:#686868" />
+			<stop offset="0.03" style="stop-color:#A0A0A0" />
+			<stop offset="0.06" style="stop-color:#808080" />
+			<stop offset="0.1100" style="stop-color:#959595" />
+			<stop offset="0.154" style="stop-color:#BEBEBE" />
+			<stop offset="0.2775" style="stop-color:#F0F0F0" />
+			<stop offset="0.5127" style="stop-color:#FFFFFF" />
+			<stop offset="0.6519" style="stop-color:#F7F7F7" />
+			<stop offset="0.8823" style="stop-color:#B2B2B2" />
+			<stop offset="0.9035" style="stop-color:#959595" />
+			<stop offset="0.9425" style="stop-color:#808080" />
+			<stop offset="0.9692" style="stop-color:#A0A0A0" />
+			<stop offset="1" style="stop-color:#565656" />
+		</linearGradient>
+		<filter id="innershadow11">
+			<feFlood flood-color="#787878" />
+			<feComposite operator="out" in2="SourceGraphic" />
+			<feMorphology operator="dilate" radius="2" />
+			<feGaussianBlur stdDeviation="4" />
+			<feComposite operator="atop" in2="SourceGraphic" />
+		</filter>
+		<filter id="innershadow12">
+			<feFlood flood-color="#787878" />
+			<feComposite operator="out" in2="SourceGraphic" />
+			<feMorphology operator="dilate" radius="1" />
+			<feGaussianBlur stdDeviation="2" />
+			<feComposite operator="atop" in2="SourceGraphic" />
+		</filter>
+		<radialGradient id="radialgrad1" cx="50%" cy="50%" r="50%" fx="50%" fy="50%">
+			<stop offset="0%" style="stop-color:rgb(255,255,255);stop-opacity:0"/>
+			<stop offset="100%" style="stop-color:#2b2b2b;stop-opacity:1"/>
+		</radialGradient>
+		<filter id="innershadow21">
+			<feFlood flood-color="#444444"/>
+			<feComposite operator="out" in2="SourceGraphic"/>
+			<feMorphology operator="dilate" radius="6"/>
+			<feGaussianBlur stdDeviation="4"/>
+			<feComposite operator="atop" in2="SourceGraphic"/>
+		</filter>
+		<filter id="innershadow22">
+			<feFlood flood-color="#171717"/>
+			<feComposite operator="out" in2="SourceGraphic"/>
+			<feMorphology operator="dilate" radius="12"/>
+			<feGaussianBlur stdDeviation="6"/>
+			<feComposite operator="atop" in2="SourceGraphic"/>
+		</filter>
+		<filter id="boxshadow21" x="-50%" y="-50%" width="200%" height="200%">
+			<feOffset result="offOut" in="SourceGraphic" dx="0" dy="0"/>
+			<feGaussianBlur result="blurOut" in="offOut" stdDeviation="10"/>
+			<feBlend in="SourceGraphic" in2="blurOut" mode="multiply"/>
+		</filter>
+	</defs>
+	 <!--JBOF fore panel symbols -->
+	<symbol id="logo_panel" viewBox="-16.238 -68.911 32.475 137.822">
+		<g class="as_blue" id="accelstorlogo"
+		   style="animation:breath 4s ease infinite; -webkit-animation:breath 4s ease infinite;">
+			<path d="M3.6,13.9c-4.3,0.6-7.2-0.1-6.9,5.6c-0.5,3.4,2.2,6.3,5.3,3.7c1.4-1.5,1.1-4.8,1.6-6.6c3-1.1,1.5,4.5,1.2,5.5
+			c-0.2,0.6,1.2,0.5,1.5,0.6c1-0.9,2.1-9.2-1.5-8.8C4.7,13.7,4.1,13.9,3.6,13.9z M1.6,19.5c0.1,1.5-1.7,2.6-2.7,1.4
+			c-0.6-0.7-0.2-2.8,0-3.4L2,17L1.6,19.5z"/>
+		<path d="M5.5,3.5C5.2,6.2,6.9,9.1,2.2,9.8C-1.4,10.5-1.7,7.4-1,4.9c0-0.2,0-0.4-0.2-0.5c-0.3,0-1.4-0.4-1.4,0.2
+			C-3.9,8.4-3,14,2.3,12.3c5,0.2,6.2-5.4,4.8-9.2C6.7,3.1,5.9,3.3,5.5,3.5z"/>
+		<path d="M5.5-6.2C5.2-3.5,6.9-0.6,2.2,0.1c-5,0.7-2.9-2.8-3.4-5.3c-0.3,0-1.4-0.3-1.4,0.2C-3.9-1.2-3,4.4,2.3,2.7
+			c5,0.2,6.2-5.3,4.8-9.1C6.8-6.9,5.9-6.3,5.5-6.2z"/>
+		<path d="M0.9-9.8v0.2c-3.2,0.4-2.3-4.1-1.8-5.9c0-0.4-1.1-0.4-1.3-0.5c-1.1,0.8-0.8,3-1,4.4c-0.4,6.3,6.4,5.1,9.1,3.1
+			C11.6-16-0.3-22.8,0.9-9.8z M5.7-12.5c0,2.2-1.6,2.6-3.3,2.7c0.2-2.8-0.1-4.6,1.7-4.6C5.2-14.5,5.7-13.7,5.7-12.5z"/>
+		<path d="M-2.5-22.8c-1.4,2-0.1,5.4,3.1,4.2c0,0,10.3-1.4,10.3-1.4c0.6-0.1,0.4-2.1,0.6-2.5c0-0.3-0.2-0.3-0.4-0.3
+			c0,0-10.7,1.6-10.7,1.6c-1.4,0.5-1.8-0.1-1.5-1.5C-1-23.1-2.3-22.7-2.5-22.8L-2.5-22.8z"/>
+		<path d="M5.5-32.4c-0.6,0.8,1.2,5-1.2,5.2c-2.4-0.3,0.1-7.9-6.3-4.2c-1.7,1.2-1.4,6.5-0.7,7.6c0.1,0.4,1-0.2,1.4-0.2
+			c0.8-0.7-0.4-1.6-0.2-3.5c-0.3-1.7,1.8-3.1,2.4-1.3c0.4,1.2,0.2,2.2,1,3.5c4.9,3.6,6.4-4.8,4.7-7.4L5.5-32.4z"/>
+		<path d="M5.6-40.8c-0.6,0-0.2,2.8-0.3,3.1c-1.1,0-5.2,1.2-6.1,0.6c-0.5-0.5-0.1-2.1,0-2.7c0-0.4-1-0.2-1.2-0.3
+			c-1.2,0.8-1.2,6.4,1.7,6c1.2-0.3,10-1,11.1-1.7c0-0.1,0.3-2,0.3-2.1c0-0.8-3.2,0.2-3.6,0.1c-0.1-0.2,0.2-3.1-0.2-3.1
+			C7.2-40.9,5.7-40.8,5.6-40.8L5.6-40.8z"/>
+		<path d="M0-51.2c-2.8,0.2-4.3,6.4-2.3,8.7c1.4,1.7,4.5,1,6.4,0.5C9.4-43.8,8.8-54.8,0-51.2z M5.2-48.5c2.3,3.8-3.9,5.5-6.3,3.8
+			C-3-48.5,2.8-50,5.2-48.5z"/>
+		<path d="M5.8-59.7c-0.7,0.6-0.3,2.8-0.5,3.1l-7.9,1c-0.6,0-0.2,2.1-0.3,2.4c0,0.1,0.1,0.3,0.2,0.3c0.1,0.1,8.4-1,8.5-1
+			c1.8-0.5,1.5-3.4,1.8-5.2C7.8-60.5,6.5-59.8,5.8-59.7z"/>
+		<path d="M14.1,34.2L14.1,34.2c-0.2,0.3,0.3,14.2-0.3,14.4c-1.1,1-0.3-8.2-0.5-8.4c0-0.4-0.6-0.3-0.6,0c0,0,0,9.3,0,9.3
+			c0,0.2-0.1,0.2-0.2,0.3c-0.1,0.1-0.4,0.2-0.4,0c-0.4-0.2,0.4-8.5-0.4-8.5c-0.8-0.1,0.2,10.8-0.5,10.9c-1.3,1.1,0.4-7.8-1.1-5.9
+			c-0.1,0.2,0.2,5.3-0.2,5.2c-0.4,0.3-0.6-0.2-0.5-0.5c0,0,0-14.2,0-14.2l-9.1,5.3l-4.7-2.7l13.6-7.9L14.1,34.2z"/>
+		<path d="M2,60L2,60l-12.2-7.1c-0.4-0.1-0.1-0.9,0.1-0.6l0.2,0.2l6.8,4c0.2,0.1,0.3,0.1,0.5-0.2c1-0.6-10.5-5.7-7.9-5.8
+			c0.3,0.1,6.6,3.9,6.9,4c2.9-0.1-8.9-5.7-8.7-5.9c-0.4-0.1-0.2-0.9,0.1-0.6c-0.1,0.1,4.6,2.8,4.8,2.9c0.3,0.2,0.9-0.5,0.3-0.7
+			c-0.1-0.2-4.3-2.2-4.1-2.5c0.1-0.1,0-0.1,0-0.2c0.1-0.2,0.3-0.2,0.3-0.1c0.1,0.3,12.4,7.1,12.6,7.3V44.1l4.7-2.8v15.8L2,60z"/>
+		<path d="M-14.1,36.6L-14.1,36.6c0.3,0,12.2-7.3,12.5-7c0.2,0.1,0.4,0.3,0.1,0.4l-0.2,0.2l-6.8,4c-0.4,0.2-0.2,0.8,0.3,0.7
+			c0.3,0,8-5,8.3-4.7c0,0.1,0.1,0,0.2,0.1c0,0.1,0.1,0.2,0.1,0.2c0,0.2-0.2,0.2-0.4,0.2c0,0-6.6,3.8-6.6,3.8
+			c-0.4,0.2-0.2,0.8,0.3,0.7L2.6,30c0.1,0,0.2-0.1,0.3,0c0.2,0.1,0.4,0.3,0.1,0.4c0.1,0.3-6.6,3.2-4.6,3.6c0.1,0,5.5-3.6,4.6-2
+			c-0.1,0.3-12.4,7.2-12.6,7.4l9.1,5.3V50l-13.6-7.9L-14.1,36.6L-14.1,36.6z"/>
+		</g>
+	</symbol>
+	<symbol id="symbol_grid" viewBox="-24.101 -215 48.203 430">
+		<path class="grid_panel"
+			  d="M17.199,214.5h-34.4c-3.5,0-6.4-2.9-6.4-6.5v-416c0-3.6,2.9-6.5,6.4-6.5h34.4c3.5,0,6.4,2.9,6.4,6.5v416C23.699,211.6,20.799,214.5,17.199,214.5z" />
+		<path class="grid_hole"
+			  d="M3.899-163.6h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.2c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499-166.5,7.499-163.6,3.899-163.6z" />
+		<path class="grid_hole"
+			  d="M3.899,205.2h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.3c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499,202.2,7.499,205.2,3.899,205.2z" />
+		<path class="grid_hole"
+			  d="M3.899-110.9h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.2c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499-113.8,7.499-110.9,3.899-110.9z" />
+		<path class="grid_hole"
+			  d="M3.899-58.2h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.3c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499-61.1,7.499-58.2,3.899-58.2z" />
+		<path class="grid_hole"
+			  d="M3.899-5.5h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.3c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499-8.5,7.499-5.5,3.899-5.5z" />
+		<path class="grid_hole"
+			  d="M3.899,152.5h-11.6c-3.6,0-6.5-3-6.5-6.6v-22.3c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499,149.6,7.499,152.5,3.899,152.5z" />
+		<path class="grid_hole"
+			  d="M3.899,99.8h-11.6c-3.6,0-6.5-3-6.5-6.6V71c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499,96.9,7.499,99.8,3.899,99.8z" />
+		<path class="grid_hole"
+			  d="M3.899,47.1h-11.6c-3.6,0-6.5-3-6.5-6.6V18.2c0-3.6,2.9-6.6,6.5-6.6h11.6c3.6,0,6.5,3,6.5,6.6v22.3C10.499,44.2,7.499,47.1,3.899,47.1z" />
+	</symbol>
+	<symbol id="symbol_splitbar" viewBox="-3 -205 6 410">
+		<path class="st3" d="M0-205L0-205c-1.7,0-3,1.3-3,3v404c0,1.7,1.3,3,3,3l0,0c1.7,0,3-1.3,3-3v-404C3-203.7,1.7-205,0-205z"/>
+	</symbol>
+	<symbol id="handler" viewBox="-50 -225 100 450">
+		<use xlink:href="#handler_base"  width="100" height="450" x="-50" y="-225" transform="matrix(1 0 0 1 0 0)" style="overflow:visible;"/>
+		<use xlink:href="#hander_plug" width="52" height="188" x="-33" y="0" transform="matrix(1 0 0 1 0 10)" />
+		<rect style="fill:#FFFFFF;stroke:#C5C5C5;stroke-miterlimit:10;" width="52" height="32" x="-34" y="-53" rx="16" ry="16" />
+		<rect id="logo_frame" class="handle_logo_frame" width="74" height="148" rx="5" ry="5" x="-44" y="-218" filter="url(#innershadow11)" />
+	</symbol>
+	<symbol id="hander_plug" viewBox="-26 -93.6 52 187.2">
+		<path style="fill:url(#radialr1);stroke:#B3B3B3;stroke-miterlimit:10;" d="M18.4-93.6h-36.8c-4,0-7.1,3.2-7.1,7.2V85.9c0,4,3.2,7.2,7.1,7.2h36.8c4,0,7.1-3.2,7.1-7.2V-86C25.5-89.9,22.3-93.6,18.4-93.6z" />
+	</symbol>
+	<symbol id="handler_base" viewBox="-50 -225 100 450">
+		<rect x="-50" y="-225" style="fill:#C5C5C5;stroke:#B3B3B3;stroke-miterlimit:10;" width="100" height="450" />
+		<rect style="fill:#E6E6E6;" width="86" height="450" x="-50" y="-225" />
+	</symbol>
+	<symbol id="nvmeLabel" class="as_blue" viewBox="-22.25 -18.4 44.5 36.8">
+		<g>
+			<path d="M-22.25-18.3v36.7h7.1l4.9-17.5c0.2-0.9,0.6-2.4,1.1-4.6s1.1-4.9,1.8-8.2h0.5
+			c-0.6,4.5-1,8.4-1.4,11.8s-0.5,6-0.5,7.6v10.8h6.4v-36.7h-7l-4.7,16.3c-0.1,0.2-0.2,0.6-0.3,1.2c-1.3,4.5-2.3,8.5-2.8,11.9h-0.4
+			c0.6-4.4,1-8.3,1.3-11.8c0.3-3.5,0.4-6.4,0.4-8.7v-8.9L-22.25-18.3L-22.25-18.3z" />
+			<path d="M15.55-18.3h-7.5l-6.5,36.7h7.4l1.4-12.6c0.3-2.9,0.6-5.7,0.8-8.4s0.4-5.4,0.6-8h0.4
+			c0.2,3.7,0.5,6.9,0.7,9.6s0.5,4.9,0.7,6.5l1.8,12.9h6.9L15.55-18.3z" />
+		</g>
+	</symbol>
+	<symbol id="ssdLabel" class="as_blue" viewBox="-29 -16.4 58 32.8">
+		<g>
+			<path d="M-29-8.5l5.3,1.4c0.2-1.4,0.5-2.3,1.2-3s1.4-1.1,2.3-1.1c0.7,0,1.4,0.2,1.9,0.9s0.7,1.4,0.7,2.3
+			s-0.2,1.8-0.7,2.5s-1.6,2.1-3.5,3.4C-24.4,0-26,1.8-26.9,3.4s-1.4,3-1.4,4.8c0,2.5,0.7,4.3,2.3,5.9c1.6,1.6,3.5,2.3,5.8,2.3
+			s4.2-0.7,5.6-1.8s2.3-3,2.8-5.3l-4.9-1.8c-0.2,1.4-0.5,2.3-0.9,3c-0.5,0.7-1.2,0.9-2.1,0.9c-0.7,0-1.4-0.2-1.9-0.7
+			s-0.7-1.1-0.7-2.1c0-1.6,1.4-3.4,4-5.5c0.7-0.5,1.2-0.9,1.4-1.1c1.9-1.6,3.3-3.2,4-4.6s1.2-3,1.2-4.6c0-2.7-0.7-5-2.3-6.6
+			s-3.7-2.5-6.3-2.5c-2.3,0-4.2,0.7-5.8,2.1C-27.8-13.2-28.8-11-29-8.5z" />
+			<path d="M-10-8.5l5.3,1.4c0.2-1.4,0.5-2.3,1.2-3s1.4-1.1,2.3-1.1c0.7,0,1.4,0.2,1.9,0.9S1.4-8.9,1.4-8
+			S1.2-6.2,0.7-5.5s-1.6,2.1-3.5,3.4C-5.4,0-7,1.8-7.9,3.4c-0.9,1.4-1.4,3-1.4,4.8c0,2.5,0.7,4.3,2.3,5.9c1.4,1.6,3.5,2.3,5.8,2.3
+			s4.2-0.7,5.6-1.8s2.3-3,2.8-5.3L2.3,7.5c-0.2,1.4-0.5,2.3-0.9,3s-1.2,0.9-2.1,0.9c-0.7,0-1.4-0.2-1.9-0.7s-0.7-1.1-0.7-2.1
+			c0-1.6,1.4-3.4,4-5.5C1.4,2.6,1.9,2.2,2.1,2c1.9-1.6,3.3-3.2,4-4.6s1.2-3,1.2-4.6c0-2.7-0.7-5-2.3-6.6s-3.7-2.6-6.3-2.6
+			c-2.3,0-4.2,0.7-5.8,2.1C-8.6-13.2-9.6-11-10-8.5z" />
+			<path d="M11.1-15.7v31.4h6c4.2,0,7.2-1.1,9.1-3.4C28.1,10,29,6.1,29,0.9c0-5.7-0.9-9.8-2.8-12.6
+			c-1.9-2.7-4.6-3.9-8.6-3.9h-6.5V-15.7z M17.2-10.7L17.2-10.7c2.1,0,3.5,0.9,4.4,2.5s1.2,4.3,1.2,8.5s-0.5,6.9-1.2,8.5
+			s-2.1,2.3-4.2,2.3h-0.2V-10.7L17.2-10.7z" />
+		</g>
+	</symbol>
+	<symbol id="raid_panel" viewBox="-40 -205 80 410">
+		<g>
+			<path class="raids_panel_bg"
+				  style="stroke: var(--panelStroke,#000000); stroke-width: 3;stroke-miterlimit: 10;"
+				  d="M27-204.1h-54c-6.5,0-11.9,5.3-11.9,11.7v384.7c0,6.4,5.3,11.7,11.9,11.7h54c6.5,0,11.9-5.3,11.9-11.7v-384.6C39.1-198.7,33.8-204.1,27-204.1z" />
+			<path class="raids_panel_hole" d="M-13.8,61.7L-13.8,61.7c-6,0-10.9,4.8-10.9,10.7v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7V72.4C-3.1,66.4-8,61.7-13.8,61.7z" />
+			<path class="raids_panel_hole" d="M14.1,61.7L14.1,61.7c-6,0-10.9,4.8-10.9,10.7v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7V72.4C24.7,66.4,19.8,61.7,14.1,61.7z" />
+			<path class="raids_panel_hole" d="M-13.8-12.8L-13.8-12.8c-6,0-10.9,4.8-10.9,10.7v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7V-2.1C-3.1-8.1-8-12.8-13.8-12.8z" />
+			<path class="raids_panel_hole" d="M-13.8-87.3L-13.8-87.3c-6,0-10.9,4.8-10.9,10.7v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7v-33.7C-3.1-82.6-8-87.3-13.8-87.3z" />
+			<path class="raids_panel_hole" d="M14.1-12.8L14.1-12.8C8.1-12.8,3.2-8,3.2-2.1v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7V-2.1C24.7-8.1,19.8-12.8,14.1-12.8z" />
+			<path class="raids_panel_hole" d="M14.1-87.3L14.1-87.3c-6,0-10.9,4.8-10.9,10.7v33.7
+			c0,5.9,4.9,10.7,10.9,10.7l0,0c6,0,10.9-4.8,10.9-10.7v-33.7C24.7-82.6,19.8-87.3,14.1-87.3z" />
+			<path class="as_blue st4" d="M20.5-169.2h-40.8c-2.8,0-4.9,2.3-4.9,4.8v52.2
+			c0,2.7,2.3,4.8,4.9,4.8h40.8c2.8,0,4.9-2.3,4.9-4.8v-52.2C25.4-167.2,23.3-169.2,20.5-169.2z" />
+			<path class="blue1" d="M16.4-145.2h-32.7c-1.4,0-2.8,1.1-2.8,2.7l0,0c0,1.4,1.2,2.7,2.8,2.7h32.7c1.4,0,2.8-1.1,2.8-2.7
+			l0,0C19.2-144.1,17.8-145.2,16.4-145.2z" />
+			<path class="blue1" d="M16.4-156.3h-32.7c-1.4,0-2.8,1.1-2.8,2.7l0,0c0,1.4,1.2,2.7,2.8,2.7h32.7c1.4,0,2.8-1.1,2.8-2.7
+			l0,0C19.2-155.2,17.8-156.3,16.4-156.3z" />
+			<path class="blue1" d="M16.4-134.2h-32.7c-1.4,0-2.8,1.1-2.8,2.7l0,0c0,1.4,1.2,2.7,2.8,2.7h32.7c1.4,0,2.8-1.1,2.8-2.7
+			l0,0C19.2-132.8,17.8-134.2,16.4-134.2z" />
+		</g>
+		<use id="raid_panel_type" xlink:href="#ssdLabel" width="58" height="32.8" x="-29" y="-16.4" transform="matrix(1 0 0 1 0 165)" />
+		<rect id="disk_power_led" style="fill: var(--power,#505050); animation:flick 0.3s var(--pCount,0); -webkit-animation:flick 0.3s var(--pCount,0);" width="16" height="10" x="-25" y="-190" rx="2" ry="2" />
+		<rect id="disk_active_led" style="fill: var(--active,#505050); animation:flick 0.5s var(--aCount,0); -webkit-animation:flick 0.5s var(--aCount,0);" width="16" height="10" x="10" y="-190" rx="2" ry="2" />
+	</symbol>
+	<symbol id="symbol_led_trigger" viewBox="-12 -9 24 18">
+		<rect width="22" height="16" x="-11" y="-8" rx="2" ry="2"/>
+	</symbol>
+	<symbol id="panel_frame" viewBox="-1200 -225 2400 450">
+		<rect class="panel_bg" width="2400" height="450" x="-1200" y="-225"/>
+	</symbol>
+
+	<!--JBOF rear panel symbols -->
+	<symbol id="symbol_ethernet1G" viewBox="-30 -35 60 70">
+		<rect x="-30" y="-35" class="st6" width="60" height="70"/>
+		<path class="st3" d="M-30,35v-70h60v70H-30z M26-9.5l-9,0.1v-8h-6v-14h-38v63h38v-14h6v-8h9V-9.5z"/>
+		<rect id="eth_power_led" style="fill: var(--power,#505050)" x="17" y="20" width="8" height="12"/>
+		<rect id="eth_active_led" style="fill: var(--active,#505050);animation:flick 0.5s var(--aCount,0); -webkit-animation:flick 0.5s var(--aCount,0);" x="17" y="-32" width="8" height="12"/>
+	</symbol>
+	<symbol id="symbol_ib" viewBox="-64 -25 128 50">
+		<rect x="-37" y="-25" rx="4" ry="4" class="st6" width="96" height="50"/>
+		<circle id="ib_power_led" style="fill: var(--power,#505050)" cx="-55.7" cy="10.7" r="8"/>
+		<circle id="ib_active_led" style="fill: var(--active,#505050);animation:flick 0.5s var(--aCount,0); -webkit-animation:flick 0.5s var(--aCount,0);" cx="-55.7" cy="-13.3" r="8"/>
+	</symbol>
+	<symbol id="symbol_iscsieth" viewBox="-35 -30 70 60">
+		<rect x="-35" y="-15" rx="3" ry="3" class="st10" width="70" height="46"/>
+		<rect x="-33" y="-13.5" rx="3" ry="3" class="st6" width="66" height="42"/>
+		<circle style="fill: var(--power,#505050)" cx="-16.1" cy="-24.6" r="6"/>
+		<circle style="fill: var(--active,#505050); animation:flick 0.7s var(--aCount,0); -webkit-animation:flick 0.7s var(--aCount,0);" cx="12.6" cy="-24.6" r="6"/>
+	</symbol>
+	<symbol id="symbol_nuts" viewBox="-9.2 -10.6 18.4 21.2">
+		<path style="fill:#E1E1E1;" d="M0,10.6l-9.2-5.3V-5.3L0-10.6l9.2,5.3V5.3L0,10.6z M0-4.2c-2.3,0-4.2,1.9-4.2,4.2S-2.3,4.2,0,4.2   S4.2,2.3,4.2,0S2.3-4.2,0-4.2z"/>
+	</symbol>
+	<symbol id="symbol_pins" viewBox="-2 -2 4 4">
+		<circle class="led_0" cx="0" cy="0" r="2"/>
+		<circle style="fill:#FFFFFF;" cx="0" cy="0" r="0.4"/>
+	</symbol>
+	<symbol id="symbol_ethlabel" viewBox="-12 -13 24 26">
+		<path class="st10" d="M1.8,5.1V0.5H0.6v12.6h-0.9V7.2h-1.4v4.4h-10.1V1.4h10.1v4.9h1.4V-6h-1.4v4.6h-10.1v-10.1h10.1v4.6h1.4v-6.2   h0.9v12.6h1.2v-4.6h10.1V5.1H1.8z M-2.7,2.3H-11v8.3h8.3V2.3z M-2.7-10.6H-11v8.3h8.3V-10.6z M11-4.2H2.7v8.3H11V-4.2z"/>
+		<path class="st10" d="M6-2.5h1.7c0.9,0,1.7,0.7,1.7,1.6v1.7c0,0.9-0.7,1.7-1.7,1.7H6c-0.9,0-1.7-0.7-1.7-1.7v-1.7   C4.3-1.8,5.1-2.5,6-2.5z M5.2,0.9c0,0.4,0.3,0.7,0.7,0.7h1.7c0.4,0,0.7-0.3,0.7-0.7v-1.7c0-0.4-0.3-0.7-0.7-0.7H6   c-0.4,0-0.7,0.3-0.7,0.7V0.9z"/>
+		<path class="st10" d="M-7.9-9h1.7c0.9,0,1.6,0.7,1.6,1.6v1.7c0,0.9-0.7,1.6-1.6,1.6h-1.7c-0.9,0-1.6-0.7-1.6-1.6v-1.7   C-9.6-8.2-8.8-9-7.9-9z M-8.6-5.6c0,0.4,0.3,0.7,0.7,0.7h1.7c0.4,0,0.7-0.3,0.7-0.7v-1.7C-5.4-7.7-5.8-8-6.2-8h-1.7   c-0.4,0-0.7,0.3-0.7,0.7V-5.6z"/>
+		<path class="st10" d="M-7.9,3.9h1.7c0.9,0,1.6,0.7,1.6,1.6v1.7C-4.5,8.2-5.2,9-6.2,9h-1.7c-0.9,0-1.6-0.7-1.6-1.6V5.6   C-9.6,4.7-8.8,3.9-7.9,3.9z M-8.6,7.3C-8.6,7.7-8.3,8-7.9,8h1.7c0.4,0,0.7-0.3,0.7-0.7V5.6c0-0.4-0.3-0.7-0.7-0.7h-1.7   c-0.4,0-0.7,0.3-0.7,0.7V7.3z"/>
+	</symbol>
+	<symbol id="symbol_pws" viewBox="-192 -105 384 210">
+		<rect x="-190" y="-103" rx="3" ry="3" width="380" height="206" class="st11"/>
+		<circle fill="url(#radialgrad1)" cx="-86" cy="0" r="90"/>
+		<path class="st2" d="M189-100v200c0,1.2-1.1,2-2,2h-374
+		c-1.2,0-2-0.9-2-2v-200c0-1.2,1-2,2-2l374,0C188.3-102,189-100.9,189-100z M-51.3,81.4l30.1-21.9c2.7-1.9,2.7-5.9,0-7.9L-52,29.2
+		c-1.7-1.2-4-1.2-5.7,0l-11.1,8c-1.7,1.2-2.4,3.4-1.8,5.5l11.8,36.2C-57.8,82.1-54,83.4-51.3,81.4z M-105.4,86.3h37.2
+		c3.3,0,5.7-3.2,4.6-6.4l-11.7-36.3c-0.7-2-2.5-3.4-4.6-3.4h-13.7c-2.1,0-4,1.4-4.6,3.4L-110,79.8C-111.2,83-108.8,86.3-105.4,86.3z
+		 M-152.2,59.5l30.1,21.9c2.7,1.9,6.5,0.7,7.5-2.4l11.8-36.2c0.7-2-0.1-4.2-1.8-5.5l-11.1-8c-1.7-1.2-4-1.2-5.7,0l-30.8,22.4
+		C-154.8,53.6-154.8,57.6-152.2,59.5z M-173.8,10l11.5,35.4c1,3.2,4.8,4.4,7.5,2.4l30.8-22.4c1.7-1.2,2.4-3.4,1.8-5.5L-126.3,7
+		c-0.7-2-2.5-3.4-4.6-3.4H-169C-172.6,3.6-174.8,6.9-173.8,10z M-163.2-43.1l-11.5,35.4c-1,3.2,1.3,6.4,4.6,6.4h38.1
+		c2.1,0,4-1.4,4.6-3.4l4.2-13c0.7-2-0.1-4.2-1.8-5.5l-30.8-22.4C-158.6-47.4-162.2-46.2-163.2-43.1z M-123.6-80l-30.1,21.9
+		c-2.7,1.9-2.7,5.9,0,7.9l30.8,22.4c1.7,1.2,4,1.2,5.7,0l11.1-8c1.7-1.2,2.4-3.4,1.8-5.5l-11.8-36.2C-117.2-80.7-120.9-82-123.6-80z
+		 M-68.2-86.2h-37.2c-3.3,0-5.7,3.2-4.6,6.4l11.8,36.2c0.7,2,2.5,3.4,4.6,3.4h13.7c2.1,0,4-1.4,4.6-3.4l11.8-36.2
+		C-62.5-83-64.9-86.2-68.2-86.2z M-20.2-58.1L-50.3-80c-2.7-1.9-6.5-0.7-7.5,2.4l-11.8,36.2c-0.7,2,0.1,4.2,1.8,5.5l11.1,8
+		c1.7,1.2,4,1.2,5.7,0l30.8-22.4C-17.5-52.2-17.5-56.2-20.2-58.1z M1.5-9.1L-10-44.5c-1-3.2-4.8-4.4-7.5-2.4l-30.8,22.3
+		c-1.7,1.2-2.4,3.4-1.8,5.5l4.2,13c0.7,2,2.5,3.4,4.6,3.4h38.1C0.2-2.7,2.6-6,1.5-9.1z M-3.1,3.2h-38.1c-2.1,0-4,1.4-4.6,3.4
+		l-4.2,13c-0.7,2,0.1,4.2,1.8,5.5l30.8,22.4c2.7,1.9,6.5,0.7,7.5-2.4L1.6,9.7C2.6,6.5,0.2,3.2-3.1,3.2z M149.4-60.3c0-3.3-2.7-6-6-6
+		H35.9c-3.3,0-6,2.7-6,6v148c0,3.3,2.7,6,6,6h107.7c3.3,0,6-2.7,6-6v-148C149.6-60.3,149.4-60.3,149.4-60.3z"/>
+		<path id="pluginFrame" class="st1" stroke="#5a5a5a" stroke-width="10" stroke-opacity="0.5" d="M16.4-39.5V66.2c0,3.2,2.6,5.9,5.9,5.9h145c3.2,0,5.9-2.6,5.9-5.9V-39.4c0-3.2-2.6-5.9-5.9-5.9h-145C19-45.4,16.4-42.7,16.4-39.5z"/>
+		<path style="fill:#2b2b2b;" filter="url(#innershadow22)" d="M157.1,29l-25.6,25.2H59.7L34.6,29v-40.2c0-8.1,6.6-14.7,14.7-14.7h93.1c8.1,0,14.7,6.6,14.7,14.7V29L157.1,29z"/>
+		<rect x="128.6" y="-11.5" style="fill:#2D2D2D;" width="7.6" height="20.8"/>
+		<rect x="131.7" y="-3.6" style="fill:#DCDCDC;" width="3" height="12.5"/>
+		<rect x="95.4" y="12.2" style="fill:#2D2D2D;" width="7.6" height="20.8"/>
+		<rect x="98.4" y="20.2" style="fill:#DCDCDC;" width="3" height="12.5"/>
+		<rect x="59.8" y="-9.1" style="fill:#2D2D2D;" width="7.6" height="20.8"/>
+		<rect x="62.8" y="-1.2" style="fill:#DCDCDC;" width="3" height="12.5"/>
+		<circle id="pws_power_led" style="fill: var(--power,#505050);" cx="90" cy="-75" r="10"/>
+		<g>
+			<use xlink:href="#symbol_screw" width="20" height="20" x="-10" y="-10" transform="matrix(1 0 0 1 -174.1699 82.3114)"/>
+			<use xlink:href="#symbol_screw" width="20" height="20" x="-10" y="-10" transform="matrix(1 0 0 1 -0.5723 82.3114)"/>
+			<use xlink:href="#symbol_screw" width="20" height="20" x="-10" y="-10" transform="matrix(1 0 0 1 -174.1699 -80.9524)"/>
+			<use xlink:href="#symbol_screw" width="20" height="20" x="-10" y="-10" transform="matrix(1 0 0 1 -1.4184 -80.9524)"/>
+		</g>
+	</symbol>
+	<symbol id="symbol_X16pcipanel"  viewBox="-247 -37 494 74">
+		<rect x="-245" y="-35" rx="8" ry="8" width="490" height="70" class="pci_panel" filter="url(#innershadow21)"/>
+	</symbol>
+
+	<symbol id="symbol_nvmeText" class="as_blue" viewBox="-22.25 -18.4 44.5 36.8">
+		<g>
+			<path d="M-22.25-18.3v36.7h7.1l4.9-17.5c0.2-0.9,0.6-2.4,1.1-4.6s1.1-4.9,1.8-8.2h0.5c-0.6,4.5-1,8.4-1.4,11.8s-0.5,6-0.5,7.6v10.8h6.4v-36.7h-7l-4.7,16.3c-0.1,0.2-0.2,0.6-0.3,1.2c-1.3,4.5-2.3,8.5-2.8,11.9h-0.4    c0.6-4.4,1-8.3,1.3-11.8c0.3-3.5,0.4-6.4,0.4-8.7v-8.9L-22.25-18.3L-22.25-18.3z"/>
+			<path d="M15.55-18.3h-7.5l-6.5,36.7h7.4l1.4-12.6c0.3-2.9,0.6-5.7,0.8-8.4s0.4-5.4,0.6-8h0.40.2,3.7,0.5,6.9,0.7,9.6s0.5,4.9,0.7,6.5l1.8,12.9h6.9L15.55-18.3z"/>
+		</g>
+	</symbol>
+	<symbol id="symbol_ssdText" class="as_blue" viewBox="-29 -16.4 58 32.8">
+		<g>
+			<path d="M-29-8.5l5.3,1.4c0.2-1.4,0.5-2.3,1.2-3s1.4-1.1,2.3-1.1c0.7,0,1.4,0.2,1.9,0.9s0.7,1.4,0.7,2.3s-0.2,1.8-0.7,2.5s-1.6,2.1-3.5,3.4C-24.4,0-26,1.8-26.9,3.4s-1.4,3-1.4,4.8c0,2.5,0.7,4.3,2.3,5.9c1.6,1.6,3.5,2.3,5.8,2.3    s4.2-0.7,5.6-1.8s2.3-3,2.8-5.3l-4.9-1.8c-0.2,1.4-0.5,2.3-0.9,3c-0.5,0.7-1.2,0.9-2.1,0.9c-0.7,0-1.4-0.2-1.9-0.7    s-0.7-1.1-0.7-2.1c0-1.6,1.4-3.4,4-5.5c0.7-0.5,1.2-0.9,1.4-1.1c1.9-1.6,3.3-3.2,4-4.6s1.2-3,1.2-4.6c0-2.7-0.7-5-2.3-6.6    s-3.7-2.5-6.3-2.5c-2.3,0-4.2,0.7-5.8,2.1C-27.8-13.2-28.8-11-29-8.5z"/>
+			<path d="M-10-8.5l5.3,1.4c0.2-1.4,0.5-2.3,1.2-3s1.4-1.1,2.3-1.1c0.7,0,1.4,0.2,1.9,0.9S1.4-8.9,1.4-8S1.2-6.2,0.7-5.5s-1.6,2.1-3.5,3.4C-5.4,0-7,1.8-7.9,3.4c-0.9,1.4-1.4,3-1.4,4.8c0,2.5,0.7,4.3,2.3,5.9c1.4,1.6,3.5,2.3,5.8,2.3    s4.2-0.7,5.6-1.8s2.3-3,2.8-5.3L2.3,7.5c-0.2,1.4-0.5,2.3-0.9,3s-1.2,0.9-2.1,0.9c-0.7,0-1.4-0.2-1.9-0.7s-0.7-1.1-0.7-2.1    c0-1.6,1.4-3.4,4-5.5C1.4,2.6,1.9,2.2,2.1,2c1.9-1.6,3.3-3.2,4-4.6s1.2-3,1.2-4.6c0-2.7-0.7-5-2.3-6.6s-3.7-2.6-6.3-2.6    c-2.3,0-4.2,0.7-5.8,2.1C-8.6-13.2-9.6-11-10-8.5z"/>
+			<path d="M11.1-15.7v31.4h6c4.2,0,7.2-1.1,9.1-3.4C28.1,10,29,6.1,29,0.9c0-5.7-0.9-9.8-2.8-12.6c-1.9-2.7-4.6-3.9-8.6-3.9h-6.5V-15.7z M17.2-10.7L17.2-10.7c2.1,0,3.5,0.9,4.4,2.5s1.2,4.3,1.2,8.5s-0.5,6.9-1.2,8.5    s-2.1,2.3-4.2,2.3h-0.2V-10.7L17.2-10.7z"/>
+		</g>
+	</symbol>
+
+	<symbol id="symbol_bootdrive" viewBox="-40 -205 80 410">
+		<use xlink:href="#symbol_raidpanel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 1 0 0)"/>
+		<use id="bootdrive_panel_type" xlink:href="#symbol_ssdText" width="58" height="32.8" x="-29" y="-16.4" transform="matrix(1 0 0 1 0 165)"/>
+		<rect id="bootdrive_power_led" style="fill: var(--power,#505050); animation:flick 0.4s var(--pCount,0); -webkit-animation:flick 0.4s var(--pCount,0);" width="16" height="10" x="-25" y="-190" rx="2" ry="2" />
+		<rect id="bootdrive_active_led" style="fill: var(--active,#505050); animation: flick 0.5s var(--aCount,0); -webkit-animation: flick 0.5s var(--aCount,0);" width="16" height="10" x="10" y="-190" rx="2" ry="2" />
+	</symbol>
+
+	<symbol id="symbol_sas" viewBox="-27.5 -27.5 55 55">
+		<rect class="st6" x="-27.5" y="-27.5" rx="3" ry="3" width="55" height="55"/>
+		<path class="st1" d="M20.9-18.8h-3.2v3.8h-3.3v-3.8h-3.2v3.8H8v-3.8H4.8v3.8H1.6v-3.8h-3.2v3.8h-3.3v-3.8h-3.2v3.8h-3.3v-3.8h-3.2
+		v3.8h-3.3v-3.8H-21v6.8v-3v6.4l0,0v3.8h3.2v-3.8h3.3v3.8h3.2v-3.8H-8v3.8h3.2v-3.8h3.3v3.8h3.2v-3.8H5v3.8h3.2v-3.8h3.3v3.8h3.2
+		v-3.8H18v3.8h3v-3.8l0,0V-15l0,0L20.9-18.8L20.9-18.8z M20.9,9.4v-4h-3.2v4h-3.3v-4h-3.2v4H8v-4H4.8v4H1.6v-4h-3.2v4h-3.3v-4h-3.2
+		v4h-3.3v-4h-3.2v4h-3.3v-4H-21v4l0,0v6.1l0,0v4h3.2v-4h3.3v4h3.2v-4H-8v4h3.2v-4h3.3v4h3.2v-4H5v4h3.2v-4h3.3v4h3.2v-4H18v4h3v-4
+		l0,0L20.9,9.4L20.9,9.4z"/>
+	</symbol>
+	<symbol id="symbol_screw" viewBox="-10 -10 20 20">
+		<circle class="st3" cx="0" cy="0" r="10"/>
+		<path class="st2" d="M-3.2,4.3l2.8-1.6c0.2-0.1,0.5-0.1,0.8,0l2.8,1.6c0.7,0.4,1.5-0.4,1.1-1.1L2.7,0.4   c-0.1-0.2-0.1-0.5,0-0.8l1.6-2.8c0.4-0.7-0.4-1.5-1.1-1.1L0.4-2.7c-0.2,0.1-0.5,0.1-0.8,0l-2.8-1.6c-0.7-0.4-1.5,0.4-1.1,1.1   l1.6,2.8c0.1,0.2,0.1,0.5,0,0.8l-1.6,2.8C-4.7,3.9-3.9,4.7-3.2,4.3z"/>
+	</symbol>
+	<symbol id="symbol_com" viewBox="-75.8 -25.1 151.6 50.2">
+		<path id="com_panel" style="opacity:0.5;fill:#C2C2C2;enable-background:new;" d="M62.3,16H49.1c-0.6,0-1.1,0.6-1,1.2
+		l1.3,6.1c0.2,0.9-0.5,1.8-1.5,1.8H0h-47.9c-1,0-1.7-0.9-1.5-1.8l1.3-6.1c0.1-0.6-0.3-1.2-1-1.2h-13.2c0,0-13.5,0.1-13.5-16.5
+		c0-14.7,13.5-15.5,13.5-15.5h14.6c0.5,0,0.9-0.4,1-0.9l0.6-6.8c0.1-0.8,0.7-1.4,1.5-1.4H0h44.6c0.8,0,1.4,0.6,1.5,1.4l0.6,6.8
+		c0,0.5,0.5,0.9,1,0.9h14.6c0,0,13.5,0.8,13.5,15.5C75.8,16.1,62.3,16,62.3,16z M42.2,6.7l-3-18c-1-5.9-6.1-10.3-12.1-10.3H-0.1
+		h-27.2c-6,0-11.1,4.3-12.1,10.3l-3,18C-43.6,14.2-37.9,21-30.3,21h30.2h30.2C37.7,21,43.5,14.2,42.2,6.7z"/>
+		<path style="fill:#505050" d="M42.2,6.7l-3-18c-1-5.9-6.1-10.3-12.1-10.3H-0.1h-27.2c-6,0-11.1,4.3-12.1,10.3l-3,18
+		C-43.6,14.2-37.9,21-30.3,21h30.2h30.2C37.7,21,43.5,14.2,42.2,6.7z"/>
+		<g>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 -26.8231 7)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 19.7153 -5.5)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 6.5103 -5.5)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 -6.6949 -5.5)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 -19.9 -5.5)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 13.3307 7)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 -0.0538 7)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 -13.4385 7)"/>
+			<use xlink:href="#symbol_pins" width="4" height="4" x="-2" y="-2" transform="matrix(1 0 0 1 26.7153 7)"/>
+		</g>
+		<g>
+			<use xlink:href="#symbol_nuts" width="18.4" height="21.2" x="-9.2" y="-10.6" transform="matrix(1 0 0 1 -60 0)"/>
+			<use xlink:href="#symbol_nuts" width="18.4" height="21.2" x="-9.2" y="-10.6" transform="matrix(1 0 0 1 60 0)"/>
+		</g>
+	</symbol>
+	<symbol id="symbol_uparraw" viewBox="-20 -33 40 66">
+		<rect class="st6" width="40" height="66" x="-20" y="-33" rx="5" ry="5" />
+		<polygon style="fill:#FFFFFF;" points="0.1,17.8 -9.2,1.5 -4,1.5 -4,-17.8 0.1,-17.8 4.2,-17.8 4.2,1.5 9.2,1.5"/>
+	</symbol>
+	<symbol id="symbol_vga" viewBox="-76.6 -24.3 153.2 48.6">
+		<path id="vga_panel" style="opacity:0.5;fill:#C2C2C2;enable-background:new;" d="M61.2,15.4H48.4c-0.6,0-1,0.4-1,1v6.9c0,0.6-0.4,1-1,1H0h-46.4c-0.6,0-1-0.4-1-1v-6.9c0-0.6-0.4-1-1-1h-12.8   c0,0-15.4,0.4-15.4-15.4s15.4-15.4,15.4-15.4h12.8c0.6,0,1-0.4,1-1v-6.9c0-0.6,0.4-1,1-1H0h46.4c0.6,0,1,0.4,1,1v7c0,0.6,0.4,1,1,1   h12.8c0,0,15.4-0.4,15.4,15.4S61.2,15.4,61.2,15.4z M36,10L33.4-9.5c-0.5-4.1-4.1-7.2-8.3-7.2H1.4h-26.5c-4.2,0-7.7,3.1-8.3,7.2   L-36,10c-0.7,4.9,3.2,9.3,8.3,9.3h29h26.3C32.8,19.3,36.7,14.9,36,10z"/>
+		<path style="fill:#3461e7;" d="M-33.4-9.5c0.6-4.1,4.1-7.2,8.3-7.2H1.4h23.7c4.2,0,7.8,3.1,8.3,7.2L36,10c0.7,4.9-3.2,9.3-8.4,9.3   H1.3h-29c-5.1,0-9-4.4-8.3-9.3L-33.4-9.5z"/>
+		<circle class="st1" cx="-24.1" cy="10.9" r="2.5"/>
+		<circle class="st1" cx="20.6" cy="10.9" r="2.5"/>
+		<circle class="st1" cx="-12.9" cy="10.9" r="2.5"/>
+		<circle class="st1" cx="-1.8" cy="10.9" r="2.5"/>
+		<circle class="st1" cx="9.4" cy="10.9" r="2.5"/>
+		<circle class="st1" cx="-17.8" cy="0.8" r="2.5"/>
+		<circle class="st1" cx="-7" cy="0.8" r="2.5"/>
+		<circle class="st1" cx="3.9" cy="0.8" r="2.5"/>
+		<circle class="st1" cx="14.7" cy="0.8" r="2.5"/>
+		<circle class="st1" cx="25.6" cy="0.8" r="2.5"/>
+		<circle class="st1" cx="-23.6" cy="-8.8" r="2.5"/>
+		<circle class="st1" cx="-12.8" cy="-8.8" r="2.5"/>
+		<circle class="st1" cx="-2" cy="-8.8" r="2.5"/>
+		<circle class="st1" cx="8.9" cy="-8.8" r="2.5"/>
+		<circle class="st1" cx="20.2" cy="-8.8" r="2.5"/>
+		<rect x="-69.8" y="-10" style="fill:none;" width="18.4" height="21.2"/>
+		<rect x="-69.8" y="-10" style="fill:none;" width="18.4" height="21.2"/>
+		<g>
+			<use xlink:href="#symbol_nuts" width="18.4" height="21.2" x="-9.2" y="-10.6" transform="matrix(1 0 0 1 -60.5769 0.6365)"/>
+			<use xlink:href="#symbol_nuts" width="18.4" height="21.2" x="-9.2" y="-10.6" transform="matrix(1 0 0 1 61.8846 -0.6198)"/>
+		</g>
+		<rect x="52.7" y="-11.2" style="fill:none;" width="18.4" height="21.2"/>
+	</symbol>
+	<symbol  id="symbol_usblogo" viewBox="-18 -8.73 36 17.46">
+		<path class="st10" d="M17.63,0.12l-5.22-2.98c-0.49-0.28-1.1,0.07-1.1,0.63v1.85H-5.16l1.73-3.37
+			C-3-4.6-2.13-5.13-1.17-5.13l3.82,0v1.48c0,0.27,0.22,0.49,0.49,0.49H7.8c0.27,0,0.49-0.22,0.49-0.49v-4.6
+			c0-0.27-0.22-0.49-0.49-0.49H3.15c-0.27,0-0.49,0.22-0.49,0.49v1.67h-3.84c-1.57,0-3.01,0.88-3.71,2.26l-1.99,3.93h-3.38
+			c-0.49-1.6-1.98-2.78-3.77-2.78c-2.19,0-3.96,1.75-3.96,3.91s1.77,3.91,3.96,3.91c1.79,0,3.28-1.18,3.77-2.78h2.55l1.3,3.15
+			c0.5,1.21,1.69,2,3.01,2h2.62c0.32,0.99,1.24,1.7,2.35,1.7c1.37,0,2.47-1.09,2.47-2.44S2.93,3.84,1.56,3.84
+			c-1.13,0-2.07,0.75-2.37,1.78h-2.46c-0.82,0-1.55-0.5-1.84-1.26l-0.96-2.49h0.48h16.91v1.85c0,0.56,0.61,0.9,1.1,0.63l5.22-2.98
+			C18.12,1.09,18.12,0.4,17.63,0.12z"/>
+	</symbol>
+	<symbol id="symbol_usbport" viewBox="-36 -12 72 24">
+		<path class="st3" d="M34.1,12h-68.2c-1,0-1.9-0.9-1.9-1.8v-20.4c0-1,0.9-1.8,1.9-1.8h68.2c1,0,1.9,0.9,1.9,1.8v20.4C36,11.1,35.1,12,34.1,12zM33.6-10.2h-67.5v20.6h67.5V-10.2z"/>
+		<path class="as_blue" d="M21.6,6.9h-43.1c-0.6,0-1-0.5-1-1V1.6c0-0.6,0.5-1,1-1h1.6v1.6h6.8V0.6h4.2v1.6H-2V0.6h4.2v1.6H9V0.6h4.2v1.6H20V0.6h1.5c0.6,0,1,0.5,1,1v4.3C22.6,6.4,22.1,6.9,21.6,6.9z"/>
+	</symbol>
+	<symbol id="symbol_fcport" viewBox="-45 -27 90 54">
+		<rect width="72" class="st1" height="54" x="-45" y="-27" rx="4" ry="4" />
+		<path class="st9" d="M-12.7-9.3c1.3,0,2.3,0.9,2.3,2v26h-28v-26c0-1.1,1-2,2.3-2h2.9v-3.6h-5.2v-6.3h28v6.3h-5.5v3.6C-15.8-9.3-12.7-9.3-12.7-9.3z"/>
+		<path class="st9" d="M19.7-9.3c1.3,0,2.3,0.9,2.3,2v26H-6v-26c0-1.1,1-2,2.3-2h2.9v-3.6H-6v-6.3h28v6.3h-5.5v3.6C16.6-9.3,19.7-9.3,19.7-9.3z"/>
+		<circle class="st3" cx="7.5" cy="4" r="8"/>
+		<circle class="st3" cx="-25" cy="4" r="8"/>
+		<circle id="fc_power_led" style="fill: var(--power,#00ff00);" cx="38" cy="-5" r="6"/>
+		<circle id="fc_active_led" style="fill: var(--active,#ff5900); animation:flick 0.5s var(--aCount,0); -webkit-animation:flick 0.5s var(--aCount,0);" cx="38" cy="17" r="6"/>
+	</symbol>
+
+	<!--JBOF fore panel elements -->
+	<g id="JBOF_forepanel_elements_group">
+		<use xlink:href="#panel_frame" width="2400" height="450" transform="matrix(1 0 0 1 0 0)" ></use>
+		<g id="slot_label" class="slot_label">
+			<text transform="matrix(1 0 0 1 193 25)">1</text>
+			<text transform="matrix(1 0 0 1 279 25)">2</text>
+			<text transform="matrix(1 0 0 1 365 25)">3</text>
+			<text transform="matrix(1 0 0 1 452 25)">4</text>
+			<text transform="matrix(1 0 0 1 538 25)">5</text>
+			<text transform="matrix(1 0 0 1 624 25)">6</text>
+			<text transform="matrix(1 0 0 1 710 25)">7</text>
+			<text transform="matrix(1 0 0 1 797 25)">8</text>
+			<text transform="matrix(1 0 0 1 896 25)">9</text>
+			<text transform="matrix(1 0 0 1 974 25)">10</text>
+			<text transform="matrix(1 0 0 1 1059 25)">11</text>
+			<text transform="matrix(1 0 0 1 1146 25)">12</text>
+			<text transform="matrix(1 0 0 1 1232 25)">13</text>
+			<text transform="matrix(1 0 0 1 1318 25)">14</text>
+			<text transform="matrix(1 0 0 1 1404 25)">15</text>
+			<text transform="matrix(1 0 0 1 1491 25)">16</text>
+			<text transform="matrix(1 0 0 1 1590 25)">17</text>
+			<text transform="matrix(1 0 0 1 1676 25)">18</text>
+			<text transform="matrix(1 0 0 1 1763 25)">19</text>
+			<text transform="matrix(1 0 0 1 1849 25)">20</text>
+			<text transform="matrix(1 0 0 1 1935 25)">21</text>
+			<text transform="matrix(1 0 0 1 2021 25)">22</text>
+			<text transform="matrix(1 0 0 1 2106 25)">23</text>
+			<text transform="matrix(1 0 0 1 2192 25)">24</text>
+		</g>
+	<g>
+		<use xlink:href="#symbol_splitbar" width="6" height="410" x="-3" y="-205" transform="matrix(1 0 0 -1 850 235)" />
+		<use xlink:href="#symbol_splitbar" width="6" height="410" x="-3" y="-205" transform="matrix(1 0 0 -1 1551 235)" />
+	</g>
+		<g>
+			<use xlink:href="#symbol_grid" width="48" height="430" x="-24" y="-215" transform="matrix(1 0 0 -1 129 225)" />
+			<use xlink:href="#symbol_grid" width="48" height="430" x="-24" y="-215" transform="matrix(1 0 0 -1 2269 225)" />
+		</g>
+		<g id="g_raid_panels">
+			<g id="bay_48" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 2202 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 2185 423)" />
+			</g>
+			<g id="bay_47" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 2116 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 2099 423)" />
+			</g>
+			<g id="bay_46" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 2030 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 2013 423)" />
+			</g>
+			<g id="bay_45" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1944 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1927 423)" />
+			</g>
+			<g id="bay_44" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1858 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1841 423)" />
+			</g>
+			<g id="bay_43" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1772 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1755 423)" />
+			</g>
+			<g id="bay_42" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1686 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1669 423)" />
+			</g>
+			<g id="bay_41" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1600 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1583 423)" />
+			</g>
+			<g id="bay_40" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1502 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1485 423)" />
+			</g>
+			<g id="bay_39" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1416 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1399 423)" />
+			</g>
+			<g id="bay_38" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1330 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1313 423)" />
+			</g>
+			<g id="bay_37" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1244 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1227 423)" />
+			</g>
+			<g id="bay_36" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1158 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1141 423)" />
+			</g>
+			<g id="bay_35" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 1072 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 1055 423)" />
+			</g>
+			<g id="bay_34" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 986 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 969 423)" />
+			</g>
+			<g id="bay_33" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 900 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 883 423)" />
+			</g>
+			<g id="bay_32" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 800 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 783 423)" />
+			</g>
+			<g id="bay_31" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 714 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 697 423)" />
+			</g>
+			<g id="bay_30" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 628 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 611 423)" />
+			</g>
+			<g id="bay_29" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 542 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 525 423)" />
+			</g>
+			<g id="bay_28" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 456 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 439 423)" />
+			</g>
+			<g id="bay_27" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 370 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 353 423)" />
+			</g>
+			<g id="bay_25" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 284 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 267 423)" />
+			</g>
+			<g id="bay_25" class="preset">
+				<use xlink:href="#raid_panel" width="80" height="410" x="-40" y="-205" transform="matrix(1 0 0 -1 198 238)" class="disk" />
+				<use xlink:href="#symbol_led_trigger" width="24" height="18" class="led_trigger" x="-12" y="-9" transform="matrix(1 0 0 -1 181 423)" />
+			</g>
+		</g>
+		<use xlink:href="#handler_base" width="100" height="450" x="-50" y="-225" transform="matrix(1 0 0 -1 50 225)" />
+		<use xlink:href="#hander_plug" width="52" height="188" x="10" y="13" transform="matrix(1 0 0 1 0 10) scale(1.2,2)" />
+		<use xlink:href="#handler_base" width="100" height="450" x="-50" y="-225" id="right_handler" transform="matrix(-1 0 0 -1 2350 225)" />
+		<use xlink:href="#hander_plug" width="52" height="188" x="10" y="13" transform="matrix(1 0 0 1 2314 10) scale(1.2,2)" />
+	</g>
+
+	<!--jbof rear panel elements group -->
+	<g id="header_rearpanel_elements_group">
+		<path id="panelbg" class="panel_bg" d="M2300,900V451l0,0H101c-1-1-1-1-1-1v450"/>
+		<rect id="metal" x="115" y="465" class="st1" width="2170" height="420"/>
+		<path id="basepanel" class="st2" d="M111.8,462.1v211.4v217.2h2176.4V462.1H111.8z M648.6,474.5h23v23h-23V474.5z M648.4,506.6h23v23h-23V506.6z
+	 M648.4,538.7h23v23h-23V538.7z M648.4,570.8h23v23h-23V570.8z M648.4,602.8h23v23h-23V602.8z M613,474.5h23v23h-23V474.5z
+	 M612.8,506.6h23v23h-23V506.6z M612.8,538.7h23v23h-23V538.7z M612.8,570.8h23v23h-23V570.8z M612.8,602.8h23v23h-23V602.8z
+	 M577.4,474.5h23v23h-23V474.5z M577.4,506.6h23v23h-23V506.6z M577.2,538.7h23v23h-23V538.7z M577.2,570.8h23v23h-23V570.8z
+	 M577.2,602.8h23v23h-23V602.8z M541.8,474.5h23v23h-23V474.5z M541.6,506.6h23v23h-23V506.6z M541.6,538.7h23v23h-23V538.7z
+	 M541.6,570.8h23v23h-23V570.8z M541.6,602.8h23v23h-23V602.8z M506.2,474.5h23v23h-23V474.5z M506.2,506.6h23v23h-23V506.6z
+	 M506.2,538.7h23v23h-23V538.7z M506.2,570.8h23v23h-23V570.8z M506.2,602.8h23v23h-23V602.8z M506.2,634.9h23v23h-23V634.9z
+	 M529.7,882.5h-23v-23h23V882.5z M529.7,850.4h-23v-23h23V850.4z M529.7,818.3h-23v-23h23V818.3z M529.7,786.2h-23v-23h23V786.2z
+	 M529.7,754.2h-23v-23h23V754.2z M529.7,722.1h-23v-23h23V722.1z M529.7,690h-23v-23h23V690z M541.6,634.9h23v23h-23V634.9z
+	 M565.1,882.5h-23v-23h23V882.5z M565.1,850.4h-23v-23h23V850.4z M565.1,818.3h-23v-23h23V818.3z M565.1,786.2h-23v-23h23V786.2z
+	 M565.1,754.2h-23v-23h23V754.2z M565.1,722.1h-23v-23h23V722.1z M565.1,690h-23v-23h23V690z M577.2,634.9h23v23h-23V634.9z
+	 M600.7,882.5h-23v-23h23V882.5z M600.7,850.4h-23v-23h23V850.4z M600.7,818.3h-23v-23h23V818.3z M600.7,786.2h-23v-23h23V786.2z
+	 M600.7,754.2h-23v-23h23V754.2z M600.7,722.1h-23v-23h23V722.1z M600.7,690h-23v-23h23V690z M612.8,634.9h23v23h-23V634.9z
+	 M636.3,882.5h-23v-23h23V882.5z M636.3,850.4h-23v-23h23V850.4z M636.3,818.3h-23v-23h23V818.3z M636.3,786.2h-23v-23h23V786.2z
+	 M636.3,754.2h-23v-23h23V754.2z M636.3,722.1h-23v-23h23V722.1z M636.3,690h-23v-23h23V690z M648.4,634.9h23v23h-23V634.9z
+	 M671.9,882.5h-23v-23h23V882.5z M671.9,850.4h-23v-23h23V850.4z M671.9,818.3h-23v-23h23V818.3z M671.9,786.2h-23v-23h23V786.2z
+	 M671.9,754.2h-23v-23h23V754.2z M671.9,722.1h-23v-23h23V722.1z M671.9,690h-23v-23h23V690z M761,604.8h-34v-34h34V604.8z
+	 M761,561.9h-34v-34h34V561.9z M761,519h-34v-34h34V519z M807.1,604.8h-34v-34h34V604.8z M807.1,561.2h-34v-34h34V561.2z M807.1,519
+	h-34v-34h34V519z M853.2,604.8h-34v-34h34V604.8z M853.2,561.2h-34v-34h34V561.2z M853.2,519h-34v-34h34V519z M899.2,604.8h-34v-34
+	h34V604.8z M899.2,561.2h-34v-34h34V561.2z M899.2,519h-34v-34h34V519z M945.3,604.8h-34v-34h34V604.8z M945.3,561.2h-34v-34h34
+	V561.2z M945.3,519h-34v-34h34V519z M991.4,604.8h-34v-34h34V604.8z M991.4,561.2h-34v-34h34V561.2z M991.4,519h-34v-34h34V519z
+	 M1037.5,604.8h-34v-34h34V604.8z M1037.5,561.2h-34v-34h34V561.2z M1037.5,519h-34v-34h34V519z M1083.5,604.8h-34v-34h34V604.8z
+	 M1083.5,561.2h-34v-34h34V561.2z M1083.5,519h-34v-34h34V519z M1129.6,604.8h-34v-34h34V604.8z M1129.6,561.2h-34v-34h34V561.2z
+	 M1129.6,519h-34v-34h34V519z M1175.7,604.8h-34v-34h34V604.8z M1175.7,561.2h-34v-34h34V561.2z M1175.7,519h-34v-34h34V519z
+	 M1221.8,604.8h-34v-34h34V604.8z M1221.8,561.2h-34v-34h34V561.2z M1221.8,519h-34v-34h34V519z M1267.9,604.8h-34v-34h34V604.8z
+	 M1267.9,561.2h-34v-34h34V561.2z M1267.9,519h-34v-34h34V519z M1313.9,604.8h-34v-34h34V604.8z M1313.9,561.2h-34v-34h34V561.2z
+	 M1313.9,519h-34v-34h34V519z M1360,604.8h-34v-34h34V604.8z M1360,561.2h-34v-34h34V561.2z M1360,519h-34v-34h34V519z
+	 M1406.1,604.8h-34v-34h34V604.8z M1406.1,561.2h-34v-34h34V561.2z M1406.1,519h-34v-34h34V519z M1452.2,604.8h-34v-34h34V604.8z
+	 M1452.2,561.2h-34v-34h34V561.2z M1452.2,519h-34v-34h34V519z M1498.2,604.8h-34v-34h34V604.8z M1498.2,561.2h-34v-34h34V561.2z
+	 M1498.2,519h-34v-34h34V519z M1565.9,835.6h-23v-23h23V835.6z M1565.9,806.4h-23v-23h23V806.4z M1565.9,777.3h-23v-23h23V777.3z
+	 M1565.9,748.2h-23v-23h23V748.2z M1565.9,719h-23v-23h23V719z M1565.9,689.9h-23v-23h23V689.9z M1565.9,660.7h-23v-23h23V660.7z
+	 M1565.9,631.6h-23v-23h23V631.6z M1565.9,602.5h-23v-23h23V602.5z M1565.9,573.3h-23v-23h23V573.3z M1565.9,544.2h-23v-23h23V544.2
+	z M1595.1,835.6h-23v-23h23V835.6z M1595.1,806.4h-23v-23h23V806.4z M1595.1,777.3h-23v-23h23V777.3z M1595.1,748.2h-23v-23h23
+	V748.2z M1595.1,719h-23v-23h23V719z M1595.1,689.9h-23v-23h23V689.9z M1595.1,660.7h-23v-23h23V660.7z M1595.1,631.6h-23v-23h23
+	V631.6z M1595.1,602.5h-23v-23h23V602.5z M1595.1,573.3h-23v-23h23V573.3z M1595.1,544.2h-23v-23h23V544.2z M1626.8,845.8
+	c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V845.8z M1626.8,759.3c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5
+	s5,2.2,5,5V759.3z M1626.8,672.8c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V672.8z M1626.8,586.9c0,2.8-2.2,5-5,5
+	s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V586.9z M1668.7,836.9h-23v-23h23V836.9z M1668.7,807.7h-23v-23h23V807.7z M1668.7,778.6
+	h-23v-23h23V778.6z M1668.7,749.5h-23v-23h23V749.5z M1668.7,720.3h-23v-23h23V720.3z M1668.7,691.2h-23v-23h23V691.2z M1668.7,662
+	h-23v-23h23V662z M1668.7,632.9h-23v-23h23V632.9z M1668.7,603.8h-23v-23h23V603.8z M1668.7,574.6h-23v-23h23V574.6z M1668.7,545.5
+	h-23v-23h23V545.5z M1697.9,836.9h-23v-23h23V836.9z M1697.9,807.7h-23v-23h23V807.7z M1697.9,778.6h-23v-23h23V778.6z
+	 M1697.9,749.5h-23v-23h23V749.5z M1697.9,720.3h-23v-23h23V720.3z M1697.9,691.2h-23v-23h23V691.2z M1697.9,662h-23v-23h23V662z
+	 M1697.9,632.9h-23v-23h23V632.9z M1697.9,603.8h-23v-23h23V603.8z M1697.9,574.6h-23v-23h23V574.6z M1697.9,545.5h-23v-23h23V545.5
+	z M1717.7,588.2v-62c0-2.8,2.2-5,5-5s5,2.2,5,5v62c0,2.8-2.2,5-5,5S1717.7,590.9,1717.7,588.2z M1729.6,847.1c0,2.8-2.2,5-5,5
+	s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V847.1z M1729.6,760.6c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V760.6z
+	 M1729.6,674.1c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V674.1z M1767.3,838.4h-23v-23h23V838.4z M1767.3,809.2
+	h-23v-23h23V809.2z M1767.3,780.1h-23v-23h23V780.1z M1767.3,751h-23v-23h23V751z M1767.3,721.8h-23v-23h23V721.8z M1767.3,692.7
+	h-23v-23h23V692.7z M1767.3,663.5h-23v-23h23V663.5z M1767.3,634.4h-23v-23h23V634.4z M1767.3,605.3h-23v-23h23V605.3z
+	 M1767.3,576.1h-23v-23h23V576.1z M1767.3,547h-23v-23h23V547z M1796.6,838.4h-23v-23h23V838.4z M1796.6,809.2h-23v-23h23V809.2z
+	 M1796.6,780.1h-23v-23h23V780.1z M1796.6,751h-23v-23h23V751z M1796.6,721.8h-23v-23h23V721.8z M1796.6,692.7h-23v-23h23V692.7z
+	 M1796.6,663.5h-23v-23h23V663.5z M1796.6,634.4h-23v-23h23V634.4z M1796.6,605.3h-23v-23h23V605.3z M1796.6,576.1h-23v-23h23V576.1
+	z M1796.6,547h-23v-23h23V547z M1828.3,848.6c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V848.6z M1828.3,762.1
+	c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V762.1z M1828.3,675.6c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5
+	s5,2.2,5,5V675.6z M1828.6,589.7c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V589.7z M1867.4,840.1h-23v-23h23V840.1z
+	 M1867.4,811h-23v-23h23V811z M1867.4,781.8h-23v-23h23V781.8z M1867.4,752.7h-23v-23h23V752.7z M1867.4,723.5h-23v-23h23V723.5z
+	 M1867.4,694.4h-23v-23h23V694.4z M1867.4,665.3h-23v-23h23V665.3z M1867.4,636.1h-23v-23h23V636.1z M1867.4,607h-23v-23h23V607z
+	 M1867.4,577.8h-23v-23h23V577.8z M1867.4,548.7h-23v-23h23V548.7z M1896.6,840.1h-23v-23h23V840.1z M1896.6,811h-23v-23h23V811z
+	 M1896.6,781.8h-23v-23h23V781.8z M1896.6,752.7h-23v-23h23V752.7z M1896.6,723.5h-23v-23h23V723.5z M1896.6,694.4h-23v-23h23V694.4
+	z M1896.6,665.3h-23v-23h23V665.3z M1896.6,636.1h-23v-23h23V636.1z M1896.6,607h-23v-23h23V607z M1896.6,577.8h-23v-23h23V577.8z
+	 M1896.6,548.7h-23v-23h23V548.7z M1928.3,850.3c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V850.3z M1928.3,763.8
+	c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V763.8z M1928.3,677.3c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5
+	s5,2.2,5,5V677.3z M1929.5,591.4c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V591.4z M1969.5,840.1h-23v-23h23V840.1z
+	 M1969.5,811h-23v-23h23V811z M1969.5,781.8h-23v-23h23V781.8z M1969.5,752.7h-23v-23h23V752.7z M1969.5,723.5h-23v-23h23V723.5z
+	 M1969.5,694.4h-23v-23h23V694.4z M1969.5,665.3h-23v-23h23V665.3z M1969.5,636.1h-23v-23h23V636.1z M1969.5,607h-23v-23h23V607z
+	 M1969.5,577.8h-23v-23h23V577.8z M1969.5,548.7h-23v-23h23V548.7z M1998.7,840.1h-23v-23h23V840.1z M1998.7,811h-23v-23h23V811z
+	 M1998.7,781.8h-23v-23h23V781.8z M1998.7,752.7h-23v-23h23V752.7z M1998.7,723.5h-23v-23h23V723.5z M1998.7,694.4h-23v-23h23V694.4
+	z M1998.7,665.3h-23v-23h23V665.3z M1998.7,636.1h-23v-23h23V636.1z M1998.7,607h-23v-23h23V607z M1998.7,577.8h-23v-23h23V577.8z
+	 M1998.7,548.7h-23v-23h23V548.7z M2030.4,850.3c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V850.3z M2030.4,763.8
+	c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V763.8z M2030.4,677.3c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5
+	s5,2.2,5,5V677.3z M2030.4,591.4c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V591.4z M2128,848.5c0,2.8-2.2,5-5,5
+	s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V848.5z M2128,761.9c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V761.9z
+	 M2128,675.4c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V675.4z M2128,589.5c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62
+	c0-2.8,2.2-5,5-5s5,2.2,5,5V589.5z M2166.5,818.4h-23v-23h23V818.4z M2166.5,790.4h-23v-23h23V790.4z M2166.5,762.5h-23v-23h23
+	V762.5z M2168.2,607.9h-23v-23h23V607.9z M2168.2,580.7h-23v-23h23V580.7z M2194.8,818.4h-23v-23h23V818.4z M2194.8,790.4h-23v-23
+	h23V790.4z M2194.8,762.5h-23v-23h23V762.5z M2196.4,607.9h-23v-23h23V607.9z M2196.4,580.7h-23v-23h23V580.7z M2228.2,851.7
+	c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V851.7z M2228.2,765.1c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5
+	s5,2.2,5,5V765.1z M2228.2,678.6c0,2.8-2.2,5-5,5s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V678.6z M2228.2,592.7c0,2.8-2.2,5-5,5
+	s-5-2.2-5-5v-62c0-2.8,2.2-5,5-5s5,2.2,5,5V592.7z"/>
+		<g id="g_pcipanels">
+			<use xlink:href="#symbol_X16pcipanel" width="463" height="66" x="-232" y="-33" transform="matrix(0 -0.7329 -1.1878 0 2073 684)" style="overflow:visible;"/>
+		</g>
+		<g id="g_network">
+			<g>
+				<rect id="ipmilabel" class="ipmilabel_bg" x="2137" y="613" width="67" height="100"/>
+				<text class="label_text" transform="matrix(1 0 0 1 2150 630)">IPMI</text>
+				<use xlink:href="#symbol_ethernet1G" width="60" height="70" id="ipmi0" x="-30" y="-35" transform="matrix(-1 0 0 1 2171 673)"/>
+			</g>
+		</g>
+		<g id="g_sas">
+			<use xlink:href="#symbol_sas" width="55" height="55" id="sas1" x="-27.5" y="-27.5" transform="matrix(0 -1 -1 0 2073 561)"/>
+			<use xlink:href="#symbol_sas" width="55" height="55" id="sas2" x="-27.5" y="-27.5" transform="matrix(1 0 0 -1 2073 615)"/>
+			<use xlink:href="#symbol_sas" width="55" height="55" id="sas3" x="-27.5" y="-27.5" transform="matrix(1 0 0 -1 2073 692)"/>
+			<use xlink:href="#symbol_sas" width="55" height="55" id="sas4" x="-27.5" y="-27.5" transform="matrix(1 0 0 -1 2073 746)"/>
+		</g>
+		<g id="g_pws">
+			<use xlink:href="#symbol_pws" class="preset" width="380" height="206" id="PS1" x="-190" y="-102" transform="matrix(-1 0 0 1 307 780)" style="overflow:visible;"/>
+			<use xlink:href="#symbol_pws" class="preset" width="380" height="206" id="PS2" x="-190" y="-102" transform="matrix(-1 0 0 1 307 572)" style="overflow:visible;"/>
+		</g>
+		<g id="g_borders">
+			<path id="case_border" class="st3" d="M100,450v450h2200V450H100z M2284,885H115V465h2170v420H2284z"/>
+			<rect id="bottom_center" x="717" y="656" rx="3" ry="3" width="800" height="205" class="st12"/>
+		</g>
+	</g>
+</svg>

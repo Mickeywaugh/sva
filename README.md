@@ -3,6 +3,7 @@
 #### 介绍
 
 Symfony 8 + Vue 3 + Element-Plus 前后端分离式后台管理模板，由 Mickeywaugh 开发维护。
+展示站点: [http://www.mickeywu.cc:8101](http://www.mickeywu.cc:8101)
 
 #### 软件架构
 
