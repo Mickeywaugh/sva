@@ -12,12 +12,13 @@ use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
 use Exception;
 use ReflectionClass;
+use Symfony\Contracts\Service\ResetInterface;
 
 /**
  * @extends ServiceEntityRepository<object>
  * @template T of object
  */
-abstract class BaseRepository extends ServiceEntityRepository
+abstract class BaseRepository extends ServiceEntityRepository implements ResetInterface
 {
 
     protected ?QueryBuilder $qb = null;
@@ -77,6 +78,23 @@ abstract class BaseRepository extends ServiceEntityRepository
         $this->em = null;
         $this->qb = null;
         $this->entityClass = null;
+    }
+
+    /**
+     * 复位到"刚构造完"的状态：开关回默认值 + 重建一个空 qb。
+     *
+     * 两处调用：
+     * 不把 $qb 置 null，是为了保住"qb 永远可用"的不变式：parseWhere() 等 fluent 方法随时能接。
+     */
+    public function reset(): void
+    {
+        $this->whereCounter = 0;
+        $this->whereCond = 'AND';
+        $this->returnArray = false;
+        $this->debug = false;
+        $this->isLogSql = true;
+        // 只重建 DQL 结构，不连库、不执行查询
+        $this->qb = $this->createQueryBuilder('t')->resetDQLParts(['where', 'set', 'join']);
     }
 
     /**
@@ -188,6 +206,9 @@ abstract class BaseRepository extends ServiceEntityRepository
     /**
      * 覆写父类直连 EntityManager 的方法：使用前确保可用（closed 时自动重建）。
      * 与父类实现等价，仅增加 Worker 模式下的自愈入口。
+     *
+     * 这里不再 init()：ORM 3 的 find()/findBy()/findOneBy() 走 UnitOfWork 的 persister，
+     * 完全不读 $qb，init() 只是白建一个 QueryBuilder。跨请求的 qb 残留由 reset() 负责。
      */
     public function find(mixed $id, LockMode|int|null $lockMode = null, int|null $lockVersion = null): object|null
     {
@@ -248,17 +269,19 @@ abstract class BaseRepository extends ServiceEntityRepository
     // =========================================================================
 
     /**
-     * 初始化查询构造器
+     * 立刻复位并返回 $this，供随后链式塞 where / join / orderBy。
+     *
+     * 现在一般不必在查询前调它：每个查询方法结束都会自动 reset()，qb 本来就是干净的。
+     * 只在两种情况下显式调用：
+     * - 想让 ensureOpen() 顺手把上个请求 flush 异常遗留的 closed EM 抢救回来；
+     * - 同一个方法里要连做几次查询，且后一次必须从零开始（不继承前一次的 where）。
      * @return static
      */
     public function init(): static
     {
         // 查询入口统一自愈：若上个请求 flush 异常遗留 closed EM，这里重建后再查询
         $this->ensureOpen();
-        $this->qb = $this->createQueryBuilder('t')->resetDQLParts(["where", "set", "join"]);
-        $this->whereCounter = 0;
-        $this->whereCond = "AND";
-        $this->returnArray = false;
+        $this->reset();
         return $this;
     }
 
@@ -332,16 +355,17 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function distinct(string $field, array $where = []): array
     {
-        $this->init();
-        $rfield = self::rebuildField($field);
-        $this->parseWhere($where);
-
-        $result = $this->qb
-            ->select("DISTINCT $rfield")
-            ->getQuery()
-            ->getScalarResult();
-
-        return $result;
+        try {
+            $this->ensureOpen();
+            $rfield = self::rebuildField($field);
+            $this->parseWhere($where);
+            return $this->qb
+                ->select("DISTINCT $rfield")
+                ->getQuery()
+                ->getScalarResult();
+        } finally {
+            $this->reset();
+        }
     }
 
     public function orderBy(?array $orderBy): static
@@ -593,13 +617,19 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function search($where = [], $orderBy = null, $limit = null, $offset = null): array
     {
-        $this->parseWhere($where)->orderBy($orderBy);
-        //在未添加分页参数前复制qb对象以获取总数；
-        // 获取总数
-        $totalCount = $this->getCount(true);
-        // 获取分页后的数据
-        $result = $this->pagination($limit, $offset)->getResult();
-        return ["total" => $totalCount, 'items' => $result];
+        try {
+            // 查询入口统一自愈：上个请求 flush 异常遗留 closed EM 时先重建
+            $this->ensureOpen();
+            $this->parseWhere($where)->orderBy($orderBy);
+            //在未添加分页参数前复制qb对象以获取总数；
+            // 获取总数
+            $totalCount = $this->countQuery(true);
+            // 获取分页后的数据
+            $result = $this->pagination($limit, $offset)->getResult();
+            return ["total" => $totalCount, 'items' => $result];
+        } finally {
+            $this->reset();
+        }
     }
 
     /**
@@ -611,22 +641,25 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function page(array $filter, array $names = [], array $order = ['id' => 'DESC']): array
     {
-        $page = $filter['pageNum'] ?? 1;
-        $limit = $filter['pageSize'] ?? 20;
-        $offset = ($page - 1) * $limit;
-        unset($filter['pageNum'], $filter['pageSize']);
-        $data = $this->search($filter, $order, $limit, $offset);
-        $list = [];
-        if (!empty($names)) {
-            $this->returnArray = false;
+        try {
+            $page = $filter['pageNum'] ?? 1;
+            $limit = $filter['pageSize'] ?? 20;
+            $offset = ($page - 1) * $limit;
+            unset($filter['pageNum'], $filter['pageSize']);
+            // search() 结束会 reset()（returnArray 一并复位），先记下本次要不要原始实体
+            $useEntity = $this->returnArray && empty($names);
+            $data = $this->search($filter, $order, $limit, $offset);
+            $list = [];
+            foreach ($data["items"] as &$entity) {
+                $list[] = $useEntity ? $entity : $entity->toArray($names);
+            }
+            return [
+                'total' => $data['total'],
+                'list' => $list
+            ];
+        } finally {
+            $this->reset();
         }
-        foreach ($data["items"] as &$entity) {
-            $list[] = $this->returnArray ? $entity : $entity->toArray($names);
-        }
-        return [
-            'total' => $data['total'],
-            'list' => $list
-        ];
     }
 
     /**
@@ -657,6 +690,8 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function list(array $filter = [], array $names = [], array $order = ['id' => 'DESC']): array
     {
+        // search() 结束会 reset()（returnArray 一并复位），先记下本次要不要原始实体
+        $useEntity = $this->returnArray && empty($names);
         // 如果有分页查询参数，则进行 分页查询
         if (isset($filter['pageNum']) && isset($filter['pageSize'])) {
             $page = $filter['pageNum'] ?? 1;
@@ -667,12 +702,9 @@ abstract class BaseRepository extends ServiceEntityRepository
         } else {
             $data = $this->search($filter, $order);
         }
-        if (!empty($names)) {
-            $this->returnArray = false;
-        }
         $list = [];
         foreach ($data["items"] as &$entity) {
-            $list[] = $this->returnArray ? $entity : $entity->toArray($names);
+            $list[] = $useEntity ? $entity : $entity->toArray($names);
         }
         return $list;
     }
@@ -685,40 +717,46 @@ abstract class BaseRepository extends ServiceEntityRepository
      */
     public function getOptionList($kv = ["id", "name"], $where = [], $orderBy = null): ?array
     {
-        $this->parseWhere($where)->orderBy($orderBy);
-        // 如果$kv是字符串，则转换为数组
-        if (is_string($kv)) {
-            $kv = explode(",", $kv);
-        }
-        if (count($kv) < 2) {
-            @Logger::error("$kv is uncompliance");
-            throw new Exception("$kv is uncompliance");
-        }
-        $result = $this->getArrayResult();
-        $items = [];
-        $metaKey = array_slice($kv, 2);
-        foreach ($result as $key => $value) {
-            $items[$key]['value'] = $value[$kv[0]];
-            $items[$key]['label'] = $value[$kv[1]];
-            $meta = [];
-            if (count($metaKey) > 0) {
-                foreach ($metaKey as $metaKeyItem) {
-                    if (array_key_exists($metaKeyItem, $value)) {
-                        $meta[$metaKeyItem] = $value[$metaKeyItem];
-                    } else {
-                        Logger::log("$metaKeyItem is not exists");
+        try {
+            $this->ensureOpen();
+            $this->parseWhere($where)->orderBy($orderBy);
+            // 如果$kv是字符串，则转换为数组
+            if (is_string($kv)) {
+                $kv = explode(",", $kv);
+            }
+            if (count($kv) < 2) {
+                @Logger::error("$kv is uncompliance");
+                throw new Exception("$kv is uncompliance");
+            }
+            $result = $this->getArrayResult();
+            $items = [];
+            $metaKey = array_slice($kv, 2);
+            foreach ($result as $key => $value) {
+                $items[$key]['value'] = $value[$kv[0]];
+                $items[$key]['label'] = $value[$kv[1]];
+                $meta = [];
+                if (count($metaKey) > 0) {
+                    foreach ($metaKey as $metaKeyItem) {
+                        if (array_key_exists($metaKeyItem, $value)) {
+                            $meta[$metaKeyItem] = $value[$metaKeyItem];
+                        } else {
+                            Logger::log("$metaKeyItem is not exists");
+                        }
                     }
                 }
+                $items[$key]['meta'] = $meta;
             }
-            $items[$key]['meta'] = $meta;
+            return $items;
+        } finally {
+            $this->reset();
         }
-        return $items;
     }
 
     /** @return T */
     public function findOne(array $criteria): object
     {
-        return $this->init()->parseWhere($criteria)->setMaxResult(1)->getFirst();
+        // getFirst() 结束时会 reset()，这里不必再 init()
+        return $this->parseWhere($criteria)->setMaxResult(1)->getFirst();
     }
 
     // =========================================================================
@@ -845,14 +883,24 @@ abstract class BaseRepository extends ServiceEntityRepository
 
     public function getFirst()
     {
-        $result = $this->getResult();
-        return $result[0] ?? null;
+        try {
+            $this->ensureOpen();
+            $result = $this->getResult();
+            return $result[0] ?? null;
+        } finally {
+            $this->reset();
+        }
     }
 
     public function getLatest(array $filter, array $orderBy = ["id" => "DESC"]): mixed
     {
-        if ($this->debug) Logger::log($this->parseWhere($filter)->qb->setMaxResults(1)->getQuery()->getDQL());
-        return $this->orderBy($orderBy)->parseWhere($filter)->qb->setMaxResults(1)->getQuery()->getOneOrNullResult();
+        try {
+            $this->ensureOpen();
+            if ($this->debug) Logger::log($this->parseWhere($filter)->qb->setMaxResults(1)->getQuery()->getDQL());
+            return $this->orderBy($orderBy)->parseWhere($filter)->qb->setMaxResults(1)->getQuery()->getOneOrNullResult();
+        } finally {
+            $this->reset();
+        }
     }
 
     /**
@@ -864,31 +912,46 @@ abstract class BaseRepository extends ServiceEntityRepository
     {
 
         try {
+            $this->ensureOpen();
             $this->parseWhere($where)->orderBy($orderBy);
             return $this->getResult();
         } catch (\Exception $e) {
             Logger::critical($e->getMessage());
             return null;
+        } finally {
+            $this->reset();
         }
     }
 
     /**
      * @param array $filter
      * @param array $props
-     * @param bool $update
      * @return ?T
      */
-    public function findOrCreate(array $filter, array $props = [], bool $update = true): ?object
+    public function findOrCreate(array $filter, array $props = []): ?object
     {
         $entity = $this->findOneBy($filter);
         if ($entity) {
-            return $this->updateEntity($entity, $update ? $props : [], true);
+            return $this->updateEntity($entity, $props, true);
         } else {
             return $this->createEntity($filter + $props, true);
         }
     }
 
+    /**
+     * 计数（对外）：与其它查询方法一致，结束即复位，方便 `$repo->parseWhere(...)->getCount()` 这种独立链。
+     * search() 内部走 countQuery()，避免在算出总数后把还要继续用的 qb 清掉。
+     */
     public function getCount(bool $clone = false)
+    {
+        try {
+            return $this->countQuery($clone);
+        } finally {
+            $this->reset();
+        }
+    }
+
+    private function countQuery(bool $clone = false)
     {
         $countQb = $clone ? clone $this->qb : $this->qb;
         $countQb->setFirstResult(0)->setMaxResults(null);
@@ -965,7 +1028,7 @@ abstract class BaseRepository extends ServiceEntityRepository
      * @param array $data
      * @return ?T
      */
-    public function update(mixed $filter, array $data): ?object
+    public function update($filter, array $data): ?object
     {
         // 获取更新实体
         // $filter为字符表示根据主键id查询获取实体
