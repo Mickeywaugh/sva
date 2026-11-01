@@ -37,7 +37,7 @@ class SysApiController extends BaseController
     if (isset($params['module']) && $params['module']) {
       $params['module'] = ['LIKE' => $params['module']];
     }
-    $data = $this->sysApiRepo->init()->page($params);
+    $data = $this->sysApiRepo->page($params);
     return $this->success($data);
   }
 

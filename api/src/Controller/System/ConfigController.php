@@ -25,7 +25,7 @@ class ConfigController extends BaseController
       $params['configName'] = ['LIKE' => $params['keywords']];
     }
     unset($params['keywords']);
-    $data = $this->configRepo->init()->page($params);
+    $data = $this->configRepo->page($params);
     return $this->success($data);
   }
 

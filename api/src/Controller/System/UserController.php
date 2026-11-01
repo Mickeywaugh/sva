@@ -61,9 +61,9 @@ class UserController extends BaseController
 
         if (isset($roleId) && !empty($roleId)) {
             $where['r.id'] = $roleId;
-            $data = $this->userRepo->init()->join('t.userRoles', 'r')->page($where, ["time"]);
+            $data = $this->userRepo->join('t.userRoles', 'r')->page($where, ["time"]);
         } else {
-            $data = $this->userRepo->init()->page($where, ["time"]);
+            $data = $this->userRepo->page($where, ["time"]);
         }
         return $this->success($data);
     }
@@ -110,7 +110,7 @@ class UserController extends BaseController
         }
 
         if (isset($data['roleIds']) && $data['roleIds']) {
-            $roles = $this->roleRepo->init()->findEntities(["id" => ["IN" => $data['roleIds']]]);
+            $roles = $this->roleRepo->findEntities(["id" => ["IN" => $data['roleIds']]]);
             $userRoles = new ArrayCollection();
             foreach ($roles as $role) {
                 $userRoles->add($role);

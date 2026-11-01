@@ -26,7 +26,7 @@ class SysLogController extends BaseController
       $params['username|nickname'] = ["LIKE" => $keywords];
     }
     unset($params['keywords']);
-    $data = $this->logRepo->init()->page($params);
+    $data = $this->logRepo->page($params);
     return $this->success($data);
   }
 }
