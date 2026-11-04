@@ -1,6 +1,13 @@
 // SSE 服务
 export { setupSse, cleanupSseServices } from "./sse";
-export { useSse, useDictSync, useOnlineCount, cleanupSse, SseConnectionState } from "./sse";
+export {
+  useSse,
+  useDictSync,
+  useOnlineCount,
+  cleanupSse,
+  SseConnectionState,
+  SseEvents,
+} from "./sse";
 export type { DictMessage, DictChangeMessage, DictChangeCallback } from "./sse";
 
 // 表格相关

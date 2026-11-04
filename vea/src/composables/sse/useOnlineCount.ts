@@ -1,12 +1,12 @@
 import { ref, onMounted, getCurrentInstance } from "vue";
-import { useSse } from "./useSse";
+import { useSse, SseEvents } from "./useSse";
 
 let globalInstance: ReturnType<typeof createOnlineCountComposable> | null = null;
 
 function createOnlineCountComposable() {
   const onlineUserCount = ref(0);
   const lastUpdateTime = ref(0);
-  const topic = "system.onlineCount";
+  const topic = SseEvents.ONLINE_COUNT;
   const sse = useSse();
 
   let unsubscribe: (() => void) | null = null;

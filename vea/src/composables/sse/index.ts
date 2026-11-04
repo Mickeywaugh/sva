@@ -44,6 +44,6 @@ export { useDictSync } from "./useDictSync";
 export { useOnlineCount } from "./useOnlineCount";
 export { useHeartbeat } from "./useHeartbeat";
 export { useSysNotice } from "./useSysNotice";
-export { useSse, cleanupSse, SseConnectionState } from "./useSse";
+export { useSse, cleanupSse, SseConnectionState, SseEvents } from "./useSse";
 export type { DictMessage, DictChangeMessage, DictChangeCallback } from "./useDictSync";
 export type { SysNoticeMessage } from "./useSysNotice";
