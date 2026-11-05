@@ -1,16 +1,33 @@
 /**
  * 通知中心逻辑
  */
-import { ref, onMounted, onBeforeUnmount } from "vue";
+import { ref, computed, onMounted, onBeforeUnmount } from "vue";
 import type { NoticeItem, NoticeDetail } from "@/api/system/notice";
 import NoticeAPI from "@/api/system/notice";
-import { useSse, SseEvents } from "@/composables";
+import { useSse } from "@/composables";
 import router from "@/router";
+import { useUserStoreHook } from "@/stores/user";
 
 const PAGE_SIZE = 5;
 
+/**
+ * 根据 userId 构建通知订阅的 topic
+ * 后端对应的 topic 为 /user/{userId}/notices
+ */
+function buildNoticeTopic(userId: number | string): string {
+  return `user.${userId}.notices`;
+}
+
+/**
+ * 通知撤回 topic：后端改为全站广播（MercureService::systemNoticeRevoke），
+ * 与用户无关，不再拼 userId；必须与后端 topic 完全一致。
+ */
+const NOTICE_REVOKE_TOPIC = "system.noticeRevoke";
+
 export function useNotice() {
   const { on } = useSse();
+  const userStore = useUserStoreHook();
+  const userId = computed(() => userStore.userInfo.userId);
 
   // 状态
   const list = ref<NoticeItem[]>([]);
@@ -64,8 +81,15 @@ export function useNotice() {
   // ============================================
 
   function setupSubscription() {
-    // 事件名固定，用户 topic 由后端签发订阅凭证时下发，前端无需拼 userId
-    unsubNotice = on(SseEvents.USER_NOTICE, (data: any) => {
+    if (!userId.value) {
+      console.warn("[useNotice] userId 未就绪，跳过 SSE 订阅");
+      return;
+    }
+
+    const noticeTopic = buildNoticeTopic(userId.value);
+
+    // 订阅新通知
+    unsubNotice = on(noticeTopic, (data: any) => {
       try {
         if (!data?.id) return;
 
@@ -98,7 +122,7 @@ export function useNotice() {
     });
 
     // 订阅通知撤回
-    unsubRevoke = on(SseEvents.USER_NOTICE_REVOKE, (data: any) => {
+    unsubRevoke = on(NOTICE_REVOKE_TOPIC, (data: any) => {
       try {
         if (!data?.id) return;
 
@@ -137,6 +161,6 @@ export function useNotice() {
     fetchList,
     read,
     readAll,
-    goMore,
+    goMore
   };
 }

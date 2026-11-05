@@ -2,76 +2,72 @@
 
 namespace App\Service;
 
-use App\Entity\System\SysUser;
+use Psr\Log\LoggerInterface;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Update;
 
-/**
- * Mercure 推送服务
- *
- * 前端通过 EventSource 直连 Mercure Hub，凭证由 {@see createSubscriberToken()} 签发。
- * 所有消息均以 private 方式推送，订阅方必须持有包含对应 topic 的 JWT。
- */
 class MercureService
 {
-  /** 字典变更事件（topic 与 event 同名） */
-  public const EVENT_DICT_CHANGE = 'dict.change';
-  /** 在线人数事件 */
-  public const EVENT_ONLINE_COUNT = 'system.onlineCount';
-  /** 系统通知事件 */
-  public const EVENT_SYSTEM_NOTIFICATION = 'system.notification';
-  /** 用户新通知事件：一条消息可对应多个用户 topic，靠 topic 隔离可见范围 */
-  public const EVENT_USER_NOTICE = 'user.notice';
-  /** 用户通知撤回事件 */
-  public const EVENT_USER_NOTICE_REVOKE = 'user.noticeRevoke';
-
-  /** 用户专属 topic 后缀 */
-  private const USER_TOPIC_NOTICES = 'notices';
-  private const USER_TOPIC_NOTICE_REVOKE = 'noticeRevoke';
-
   private HubInterface $hub;
+  private LoggerInterface $logger;
 
-  public function __construct(HubInterface $mercureHub)
+  public function __construct(HubInterface $mercureHub, LoggerInterface $logger)
   {
     $this->hub = $mercureHub;
+    $this->logger = $logger;
   }
 
   /**
    * 推送消息到 Mercure Hub
    *
-   * @param string|string[] $topics  订阅主题，如 "dict.change" 或 ["user.1.notices"]
-   * @param mixed           $data    要推送的数据（自动 json_encode）
-   * @param bool            $private 是否为私有消息（默认 true，订阅需 JWT）
-   * @param string|null     $id      消息唯一 ID
-   * @param int|null        $retry   重连建议间隔（毫秒）
-   * @param string|null     $type    SSE event 名称，默认取第一个 topic
+   * @param string|string[] $topics 订阅主题，如 "dict.change" 或 ["dict.change", "system.onlineCount"]
+   * @param mixed           $data   要推送的数据（自动 json_encode）
+   * @param bool            $private 是否为私有消息
+   * @param string|null     $id     消息唯一 ID
+   * @param int|null        $retry  重连建议间隔（毫秒）
    */
   public function publish(
     array|string $topics,
     mixed $data,
-    bool $private = true,
+    bool $private = false,
     ?string $id = null,
     ?int $retry = null,
-    ?string $type = null,
   ): string {
-    $jsonData = is_string($data) ? $data : json_encode($data, JSON_UNESCAPED_UNICODE);
+    //json_encode 碰到非法 UTF-8 会返回 false，而 Update::$data 声明的是 string，会直接 TypeError；
+    //用 JSON_INVALID_UTF8_SUBSTITUTE 把坏字节换成 U+FFFD，再兜一层空对象
+    $jsonData = is_string($data)
+      ? $data
+      : (json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE) ?: '{}');
 
-    $topicArray = array_values(array_filter((array) $topics, fn($topic) => $topic !== ''));
-    if (!$topicArray) {
-      // 没有有效 topic 时不调用 Hub，避免产生无效 Update
-      return '';
-    }
+    $topicArray = array_values((array) $topics);
+    //type 就是订阅端收到的 SSE `event:` 名（Mercure 1.0 原样透传，不必等于是 topic）。
+    //"mercure" 是 hub 自身订阅事件的保留值，发布时带它会被 1.0 hub 以 400 拒绝，这里剔除
+    $type = $topicArray[0] ?? null;
+    if ($type === 'mercure') $type = null;
 
     $update = new Update(
-      topics: $topicArray,
+      topics: $topics,
       data: $jsonData,
       private: $private,
       id: $id,
-      type: $type ?? ($topicArray[0] ?? null),
+      type: $type,
       retry: $retry,
     );
 
-    return $this->hub->publish($update);
+    try {
+      return $this->hub->publish($update);
+    } catch (\Throwable $e) {
+      // SSE 只是通知通道：Hub 不可达或令牌被拒（401/403/404）时不能连累登录、心跳、字典保存等业务请求
+      // 底层原因（HTTP 状态、Hub 返回的 invalid_token 说明）在 previous 里，记录下来便于排查
+      $this->logger->error('Mercure publish failed: {message}', [
+        'message' => $e->getMessage(),
+        'reason' => $e->getPrevious()?->getMessage(),
+        'topics' => $topicArray,
+        'exception' => $e,
+      ]);
+
+      return '';
+    }
   }
 
   /**
@@ -80,12 +76,11 @@ class MercureService
   public function dictChange(string $dictCode): string
   {
     return $this->publish(
-      topics: self::EVENT_DICT_CHANGE,
+      topics: "dict.change",
       data: [
         "timestamp" => time(),
         "dictCode" => $dictCode,
-      ],
-      type: self::EVENT_DICT_CHANGE,
+      ]
     );
   }
 
@@ -95,9 +90,8 @@ class MercureService
   public function onlineCount(int $count): string
   {
     return $this->publish(
-      topics: self::EVENT_ONLINE_COUNT,
+      topics: "system.onlineCount",
       data: ["count" => $count],
-      type: self::EVENT_ONLINE_COUNT,
     );
   }
 
@@ -107,98 +101,55 @@ class MercureService
   public function systemNotification(string $title, string $message, string $type = "info"): string
   {
     return $this->publish(
-      topics: self::EVENT_SYSTEM_NOTIFICATION,
+      topics: "system.notification",
       data: [
         "title" => $title,
         "message" => $message,
         "type" => $type,
         "timestamp" => time(),
       ],
-      type: self::EVENT_SYSTEM_NOTIFICATION,
     );
   }
 
   /**
-   * 推送用户新通知
+   * 推送用户通知
    *
-   * @param int|string|array $userIds 收件人 ID（可批量，一次 Update 携带多个 topic）
+   * @param int|string $userId 用户 ID
    */
-  public function userNotice(int|string|array $userIds, array $noticeData): string
+  public function userNotice(int|string $userId, array $noticeData): string
   {
     return $this->publish(
-      topics: $this->userTopics($userIds, self::USER_TOPIC_NOTICES),
+      topics: "user.{$userId}.notices",
       data: $noticeData,
-      type: self::EVENT_USER_NOTICE,
     );
   }
 
   /**
    * 推送通知撤回
    *
-   * @param int|string|array $userIds  收件人 ID（可批量）
-   * @param int              $noticeId 被撤回的通知 ID
+   * @param int|string $userId 用户 ID
+   * @param int        $noticeId 要撤回的通知 ID
    */
-  public function noticeRevoke(int|string|array $userIds, int $noticeId): string
+  public function noticeRevoke(int|string $userId, int $noticeId): string
   {
     return $this->publish(
-      topics: $this->userTopics($userIds, self::USER_TOPIC_NOTICE_REVOKE),
-      data: [
-        "id" => $noticeId,
-        "timestamp" => time(),
-      ],
-      type: self::EVENT_USER_NOTICE_REVOKE,
+      topics: "user.{$userId}.noticeRevoke",
+      data: ["id" => $noticeId],
     );
   }
 
   /**
-   * 当前用户可订阅的 topic 列表（系统级 + 用户专属）
-   */
-  public function subscriptionTopics(SysUser $user): array
-  {
-    return array_values(array_unique([
-      self::EVENT_DICT_CHANGE,
-      self::EVENT_ONLINE_COUNT,
-      self::EVENT_SYSTEM_NOTIFICATION,
-      ...$this->userTopics($user->getId(), self::USER_TOPIC_NOTICES),
-      ...$this->userTopics($user->getId(), self::USER_TOPIC_NOTICE_REVOKE),
-    ]));
-  }
-
-  /**
-   * 签发 Mercure 订阅凭证（仅含 subscribe 权限）
+   * 广播通知撤回（全站）
    *
-   * @param string[] $topics 允许订阅的 topic
+   * 固定 topic `system.noticeRevoke`：一次发布即可覆盖所有在线用户，
+   * 客户端按 id 从通知列表移除，列表里没有该 id 的直接忽略。
+   * 相比按接收人逐个定向，避免了全员公告产生 N 次 hub 发布。
    */
-  public function createSubscriberToken(array $topics): string
+  public function systemNoticeRevoke(int $noticeId): string
   {
-    $factory = $this->hub->getFactory();
-    if (!$factory) {
-      throw new \RuntimeException('Mercure Hub 未配置 JWT 工厂，无法签发订阅凭证');
-    }
-
-    return $factory->create(array_values($topics), []);
-  }
-
-  /**
-   * 浏览器直连 Hub 的地址（前端 EventSource 使用）
-   */
-  public function getBrowserUrl(): string
-  {
-    return $_ENV['MERCURE_BROWSER_URL']
-      ?? $_SERVER['MERCURE_BROWSER_URL']
-      ?? $_ENV['MERCURE_HUB_URL']
-      ?? $this->hub->getPublicUrl();
-  }
-
-  /**
-   * 组装用户专属 topic
-   *
-   * @return string[]
-   */
-  private function userTopics(int|string|array $userIds, string $suffix): array
-  {
-    $ids = array_filter(array_map('strval', (array) $userIds), fn($id) => $id !== '');
-
-    return array_map(fn($id) => "user.{$id}.{$suffix}", array_values($ids));
+    return $this->publish(
+      topics: "system.noticeRevoke",
+      data: ["id" => $noticeId],
+    );
   }
 }

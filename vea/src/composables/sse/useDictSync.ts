@@ -1,6 +1,6 @@
 import { ref } from "vue";
 import { useDictStoreHook } from "@/stores/dict";
-import { useSse, SseEvents } from "./useSse";
+import { useSse } from "./useSse";
 
 export interface DictChangeMessage {
   dictCode: string;
@@ -15,7 +15,7 @@ let singletonInstance: ReturnType<typeof createDictSyncComposable> | null = null
 
 function createDictSyncComposable() {
   const dictStore = useDictStoreHook();
-  const topic = SseEvents.DICT_CHANGE;
+  const topic = "dict.change";
   const sse = useSse();
 
   const messageCallbacks = ref<DictChangeCallback[]>([]);

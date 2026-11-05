@@ -304,9 +304,10 @@ class SysUser extends BaseEntity implements UserInterface, PasswordAuthenticated
     {
         return [
             "user.{$this->getId()}.notices",
+            //通知撤回事件：与 MercureService::noticeRevoke() 发布的 topic 保持一致
+            "user.{$this->getId()}.noticeRevoke",
         ];
     }
-
     public function getUserInfo(): array
     {
         return [

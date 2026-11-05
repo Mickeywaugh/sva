@@ -1,4 +1,4 @@
-import { useSse, SseEvents } from "./useSse";
+import { useSse } from "./useSse";
 
 export interface SysNoticeMessage {
   /** 通知标题 */
@@ -12,7 +12,7 @@ export interface SysNoticeMessage {
 let singleton: ReturnType<typeof createSysNoticeComposable> | null = null;
 
 function createSysNoticeComposable() {
-  const topic = SseEvents.SYSTEM_NOTIFICATION;
+  const topic = "system.notification";
   const sse = useSse();
 
   let unsubscribe: (() => void) | null = null;
@@ -22,7 +22,6 @@ function createSysNoticeComposable() {
     success: "success",
     warning: "warning",
     error: "error",
-    danger: "error",
   };
 
   const handleNotification = (data: SysNoticeMessage) => {
@@ -39,7 +38,7 @@ function createSysNoticeComposable() {
       type: msgType,
       confirmButtonText: "确定",
       customClass: "sys-notice-dialog",
-      dangerouslyUseHTMLString: true,
+      dangerouslyUseHTMLString: true
     }).catch(() => {
       // 用户关闭弹窗，正常行为，不需要额外处理
     });

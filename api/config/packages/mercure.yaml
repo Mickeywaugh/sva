@@ -3,6 +3,13 @@ mercure:
         default:
             url: '%env(default::MERCURE_URL)%'
             public_url: '%env(default::MERCURE_PUBLIC_URL)%'
+            # 0.6 起默认即 1.0，写出来更明确
+            protocol_version: '1.0'
             jwt:
                 secret: '%env(MERCURE_JWT_SECRET)%'
                 publish: '*'
+                claims:
+                    iss: '%env(MERCURE_JWT_ISSUER)%'   # = hub Caddyfile 的 issuer
+                    sub: 'sva-api'
+                    client_id: 'sva'
+                    # aud 不用写：默认取 public_url（0.6.1 起 publisher token 还带 url）

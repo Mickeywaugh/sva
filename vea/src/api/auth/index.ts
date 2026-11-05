@@ -64,13 +64,37 @@ const AuthAPI = {
       method: "get",
     });
   },
+
   heartbeat() {
     return request<unknown, any>({
       url: `${AUTH_BASE_URL}/heartbeat`,
       method: "get",
     });
+  },
+
+  /**
+   * 获取 SSE 订阅凭证：前端拿到后直连 Mercure Hub，不再经过 PHP 代理。
+   *
+   * 返回 token（Mercure 1.0 访问令牌，含 authorization_details）与 topics 列表，
+   * 前端拼 `{hub}?match=...` 并以 `Authorization: Bearer <token>` 建立事件流。
+   */
+  getSseToken() {
+    return request<unknown, SseCredential>({
+      url: `${AUTH_BASE_URL}/sseToken`,
+      method: "get",
+    });
   }
 };
+
+/** SSE 订阅凭证 */
+export interface SseCredential {
+  /** Mercure 订阅 JWT */
+  token: string;
+  /** 允许且需要订阅的 topic 列表 */
+  topics: string[];
+  /** 有效秒数 */
+  expiresIn: number;
+}
 
 export default AuthAPI;
 

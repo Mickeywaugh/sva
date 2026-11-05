@@ -100,7 +100,7 @@ const NoticeAPI = {
   getMyNoticePage(queryParams?: PageQueryParams) {
     return request<any, PageResult<NoticeItem>>({
       url: `${NOTICE_BASE_URL}/my-page`,
-      method: "POST",
+      method: "GET",
       data: queryParams,
     });
   },

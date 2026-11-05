@@ -8,8 +8,8 @@ import { cleanupSse } from "./useSse";
  * 初始化所有 SSE 服务
  */
 export function setupSse() {
-  const dictSync = useDictSync();
-  dictSync.initialize();
+  const heartbeat = useHeartbeat();
+  heartbeat.start();
 
   const onlineCount = useOnlineCount();
   onlineCount.initialize();
@@ -17,8 +17,8 @@ export function setupSse() {
   const sysNotice = useSysNotice();
   sysNotice.initialize();
 
-  const heartbeat = useHeartbeat();
-  heartbeat.start();
+  const dictSync = useDictSync();
+  dictSync.initialize();
 }
 
 /**
@@ -28,11 +28,11 @@ export function cleanupSseServices() {
   const dictSync = useDictSync();
   dictSync.cleanup();
 
-  const onlineCount = useOnlineCount();
-  onlineCount.cleanup();
-
   const sysNotice = useSysNotice();
   sysNotice.cleanup();
+
+  const onlineCount = useOnlineCount();
+  onlineCount.cleanup();
 
   const heartbeat = useHeartbeat();
   heartbeat.stop();
@@ -44,6 +44,6 @@ export { useDictSync } from "./useDictSync";
 export { useOnlineCount } from "./useOnlineCount";
 export { useHeartbeat } from "./useHeartbeat";
 export { useSysNotice } from "./useSysNotice";
-export { useSse, cleanupSse, SseConnectionState, SseEvents } from "./useSse";
+export { useSse, cleanupSse, SseConnectionState } from "./useSse";
 export type { DictMessage, DictChangeMessage, DictChangeCallback } from "./useDictSync";
 export type { SysNoticeMessage } from "./useSysNotice";
