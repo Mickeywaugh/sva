@@ -37,13 +37,13 @@
         <el-table-column label="通知标题" prop="title" min-width="200" />
         <el-table-column align="center" label="通知类型" width="150">
           <template #default="scope">
-            <DictTag v-model="scope.row.type" :code="'notice_type'" />
+            <DictTag v-model="scope.row.type" :code="'noticeType'" />
           </template>
         </el-table-column>
         <el-table-column align="center" label="发布人" prop="publisherName" width="150" />
         <el-table-column align="center" label="通知等级" width="100">
           <template #default="scope">
-            <DictTag v-model="scope.row.level" code="notice_level" />
+            <DictTag v-model="scope.row.level" code="noticeLevel" />
           </template>
         </el-table-column>
         <el-table-column align="center" label="通告目标类型" prop="targetType" min-width="100">
@@ -115,10 +115,10 @@
         </el-form-item>
 
         <el-form-item label="通知类型" prop="type">
-          <Dict v-model="dialog.formData.type" code="notice_type" />
+          <Dict v-model="dialog.formData.type" code="noticeType" />
         </el-form-item>
         <el-form-item label="通知等级" prop="level">
-          <Dict v-model="dialog.formData.level" code="notice_level" />
+          <Dict v-model="dialog.formData.level" code="noticeLevel" />
         </el-form-item>
         <el-form-item label="目标类型" prop="targetType">
           <el-radio-group v-model="dialog.formData.targetType">
