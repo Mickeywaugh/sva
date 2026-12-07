@@ -4,7 +4,7 @@
 
 SymfonyVueAdmin 是一套基于 **Symfony 8.1** 后端框架 + **Vue 3** 前端框架 + **Element-Plus** UI 组件库开发的前后端分离式后台管理模板。该项目由 Mickeywaugh 开发维护，提供完整的用户管理、角色权限、部门组织、系统配置等核心功能。
 
-**演示站点**: [http://www.mickeywu.cc:8101](http://www.mickeywu.cc:8101)
+**演示站点**: [https://www.mickeywu.cc:8101](https://www.mickeywu.cc:8101)
 
 ## 项目特色
 
