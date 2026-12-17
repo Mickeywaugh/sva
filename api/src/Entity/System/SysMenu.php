@@ -28,7 +28,7 @@ class SysMenu extends BaseEntity
     private ?string $name = null;
 
     #[ORM\Column(length: 255)]
-    private ?string $t = null;
+    private ?string $i18n = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
     private ?int $type = null;
@@ -123,14 +123,14 @@ class SysMenu extends BaseEntity
         $this->parent = $parent;
         return $this;
     }
-    public function getT(): ?string
+    public function getI18n(): ?string
     {
-        return $this->t ?: $this->name;
+        return $this->i18n ?: $this->name;
     }
 
-    public function setT(string $t): static
+    public function setI18n(string $i18n): static
     {
-        $this->t = $t;
+        $this->i18n = $i18n;
 
         return $this;
     }
@@ -335,7 +335,7 @@ class SysMenu extends BaseEntity
             "name" => $this->getRouteName(),
             "meta" => [
                 "name" => $this->getName(),
-                "title" => $this->getT(),
+                "title" => $this->getI18n(),
                 "params" => $this->getParamsObj(),
                 "icon" => $this->getIcon(),
                 "hidden" => $this->getVisible() ? false : true,
@@ -384,8 +384,8 @@ class SysMenu extends BaseEntity
             "name" => $this->getName(),
             "sort" => $this->getSort(),
             "icon" => $this->getIcon(),
-            "title" => $this->getT(),
-            "t" => $this->getT(),
+            "title" => $this->getI18n(),
+            "i18n" => $this->getI18n(),
             "routePath" => $this->getRoutePath(),
             "routeName" => $this->getRouteName(),
             "alwaysShow" => $this->getAlwaysShow(),

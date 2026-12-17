@@ -125,6 +125,8 @@ export interface MenuItem {
   icon?: string;
   /** 菜单ID */
   id?: number;
+  /** i18n 翻译索引 */
+  i18n?: string;
   /** 菜单名称 */
   name?: string;
   /** 父菜单ID */
@@ -179,7 +181,8 @@ export interface MenuForm {
   params?: KeyValue[];
   /** 是否新窗口打开 */
   blank?: number;
-  t: string;
+  /** i18n 翻译索引 */
+  i18n?: string;
   noAuth?: number;
 }
 

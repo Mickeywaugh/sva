@@ -88,7 +88,7 @@
           <el-input v-model="dialog.formData.name" :placeholder="t('common.please.input', { s: t('sys.menu.name') })" />
         </el-form-item>
         <el-form-item :label="t('sys.menu.tindex')" prop="name">
-          <el-input v-model="dialog.formData.t" :placeholder="t('common.please.input', { s: t('sys.menu.tindex') })
+          <el-input v-model="dialog.formData.i18n" :placeholder="t('common.please.input', { s: t('sys.menu.tindex') })
             " />
         </el-form-item>
         <el-form-item :label="t('sys.menu.type')" prop="type">
@@ -283,7 +283,7 @@
   // 初始菜单表单数据
   const initialMenuFormData = ref<MenuForm>({
     id: 0,
-    t: '',
+    i18n: '',
     parentId: 0,
     visible: 1,
     sort: 1,

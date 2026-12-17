@@ -28,7 +28,7 @@ CREATE TABLE `gen_config`  (
   `page_type` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '页面类型(classic|curd)',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  `is_deleted` tinyint NULL DEFAULT 0 COMMENT '是否删除',
+  `disable_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `uk_tablename`(`table_name` ASC) USING BTREE
 ) ENGINE = InnoDB CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '代码生成基础配置表' ROW_FORMAT = DYNAMIC;
@@ -239,7 +239,7 @@ CREATE TABLE `sys_log`  (
   `os` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci NULL DEFAULT NULL COMMENT '终端系统',
   `create_by` bigint NULL DEFAULT NULL COMMENT '创建人ID',
   `create_time` datetime NULL DEFAULT NULL COMMENT '创建时间',
-  `is_deleted` tinyint NULL DEFAULT 0 COMMENT '逻辑删除标识(1-已删除 0-未删除)',
+  `disable_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE,
   INDEX `idx_create_time`(`create_time`) USING BTREE
 ) ENGINE = MyISAM AUTO_INCREMENT = 1 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '系统日志表' ROW_FORMAT = DYNAMIC;
@@ -257,7 +257,7 @@ CREATE TABLE `sys_menu`  (
   `parent_id` int NULL DEFAULT 0,
   `tree_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT '父节点ID路径',
   `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NOT NULL DEFAULT '' COMMENT '菜单名称',
-  `t` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'i18n 翻译索引',
+  `i18n` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL COMMENT 'i18n 翻译索引',
   `type` tinyint NOT NULL COMMENT '菜单类型(1:菜单 2:目录 3:外链 4:按钮)',
   `route_name` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT NULL,
   `route_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci NULL DEFAULT '' COMMENT '路由路径(浏览器地址栏路径)',
@@ -328,23 +328,23 @@ CREATE TABLE `sys_notice`  (
   `create_time` datetime NOT NULL COMMENT '创建时间',
   `update_by` bigint NULL DEFAULT NULL COMMENT '更新人ID',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  `is_deleted` tinyint(1) NULL DEFAULT 0 COMMENT '是否删除（0: 未删除, 1: 已删除）',
+  `disable_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '通知公告表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_notice
 -- ----------------------------
-INSERT INTO `sys_notice` VALUES (1, 'v2.12.0 新增系统日志，访问趋势统计功能。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 1, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 1, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (2, 'v2.13.0 新增菜单搜索。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 1, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 1, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (3, 'v2.14.0 新增个人中心。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (4, 'v2.15.0 登录页面改造。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (5, 'v2.16.0 通知公告、字典翻译组件。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (6, '系统将于本周六凌晨 2 点进行维护，预计维护时间为 2 小时。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 2, 'H', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (7, '最近发现一些钓鱼邮件，请大家提高警惕，不要点击陌生链接。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 3, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (8, '国庆假期从 10 月 1 日至 10 月 7 日放假，共 7 天。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 4, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (9, '公司将在 10 月 15 日举办新产品发布会，敬请期待。', '公司将在 10 月 15 日举办新产品发布会，敬请期待。', 5, 'H', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_notice` VALUES (10, 'v2.16.1 版本发布。', 'v2.16.1 版本修复了 WebSocket 重复连接导致的后台线程阻塞问题，优化了通知公告。', 1, 'M', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 0);
+INSERT INTO `sys_notice` VALUES (1, 'v2.12.0 新增系统日志，访问趋势统计功能。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 1, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 1, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (2, 'v2.13.0 新增菜单搜索。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 1, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 1, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (3, 'v2.14.0 新增个人中心。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (4, 'v2.15.0 登录页面改造。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (5, 'v2.16.0 通知公告、字典翻译组件。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 1, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (6, '系统将于本周六凌晨 2 点进行维护，预计维护时间为 2 小时。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 2, 'H', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (7, '最近发现一些钓鱼邮件，请大家提高警惕，不要点击陌生链接。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 3, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (8, '国庆假期从 10 月 1 日至 10 月 7 日放假，共 7 天。', '<p>1. 消息通知</p><p>2. 字典重构</p><p>3. 代码生成</p>', 4, 'L', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (9, '公司将在 10 月 15 日举办新产品发布会，敬请期待。', '公司将在 10 月 15 日举办新产品发布会，敬请期待。', 5, 'H', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_notice` VALUES (10, 'v2.16.1 版本发布。', 'v2.16.1 版本修复了 WebSocket 重复连接导致的后台线程阻塞问题，优化了通知公告。', 1, 'M', 1, '2', 2, 1, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', 2, '2025-09-16 16:18:21', NULL);
 
 -- ----------------------------
 -- Table structure for sys_role
@@ -463,23 +463,23 @@ CREATE TABLE `sys_user_notice`  (
   `read_time` datetime NULL DEFAULT NULL COMMENT '阅读时间',
   `create_time` datetime NOT NULL COMMENT '创建时间',
   `update_time` datetime NULL DEFAULT NULL COMMENT '更新时间',
-  `is_deleted` tinyint NULL DEFAULT 0 COMMENT '逻辑删除(0: 未删除, 1: 已删除)',
+  `disable_time` datetime NULL DEFAULT NULL,
   PRIMARY KEY (`id`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 11 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_general_ci COMMENT = '用户通知公告表' ROW_FORMAT = DYNAMIC;
 
 -- ----------------------------
 -- Records of sys_user_notice
 -- ----------------------------
-INSERT INTO `sys_user_notice` VALUES (1, 1, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (2, 2, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (3, 3, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (4, 4, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (5, 5, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (6, 6, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (7, 7, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (8, 8, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (9, 9, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
-INSERT INTO `sys_user_notice` VALUES (10, 10, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', 0);
+INSERT INTO `sys_user_notice` VALUES (1, 1, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (2, 2, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (3, 3, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (4, 4, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (5, 5, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (6, 6, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (7, 7, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (8, 8, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (9, 9, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
+INSERT INTO `sys_user_notice` VALUES (10, 10, 2, 1, NULL, '2025-09-16 16:18:21', '2025-09-16 16:18:21', NULL);
 
 -- ----------------------------
 -- Table structure for sys_user_role
