@@ -48,12 +48,7 @@ abstract class BaseRepository extends ServiceEntityRepository implements ResetIn
         'LIKE',
         '!LIKE',
         'IN',
-        'EMPTY',
         '!IN',
-        'LT_TIME',
-        'GT_TIME',
-        'LTE_TIME',
-        'GTE_TIME',
         'FIND_IN',
         'OR'
     ];
@@ -511,12 +506,34 @@ abstract class BaseRepository extends ServiceEntityRepository implements ResetIn
                             $this->setQbWhere($subQb)->setParameter("$start", $condition[0])->setParameter($end, $condition[1]);
                             break;
                         case "OR":
-                            // $condition为数组,循环添加or操作
-                            foreach ($condition as $orVal) {
-                                $paramName = sprintf("value%d", $this->whereCounter);
-                                $this->qb->orWhere("$rfield = :$paramName")->setParameter($paramName, $orVal);
-                                $this->whereCounter++;
+                            // 一个字段匹配多个值的 OR 查询：["status" => ["OR" => ["A", "B", null, "!NULL"]]]
+                            // 约定：null 或 "NULL"（不区分大小写、忽略首尾空格）= IS NULL，"!NULL" = IS NOT NULL，
+                            //      其它值按 = 匹配，每个值一个独立占位符（同名参数会互相覆盖）。
+                            // 坑一：NULL 分支**不能 setParameter**。Doctrine 在 Query::_doExecute() 里比对
+                            //      「绑定参数数 vs DQL 占位符数」：IS NULL 不占占位符，多绑一个抛 Too many
+                            //      parameters；普通值漏绑则抛 Too few parameters。
+                            // 坑二：NULL 判断不能用宽松比较 $v == null —— PHP 里 0 / "" / "0" / false 都等于 null，
+                            //      会被错当成 IS NULL；这里只对字符串识别标记。
+                            // 坑三：setQbWhere 只在整个 OR 组拼好后调一次；放循环里会把同一段表达式重复追加到
+                            //      andWhere，DQL 里出现多次。
+                            $orValues = is_array($condition) ? $condition : [$condition];
+                            if (!$orValues) break;
+                            $orExpr = $this->qb->expr()->orX();
+                            foreach ($orValues as $orVal) {
+                                $mark = is_string($orVal) ? strtoupper(trim($orVal)) : null;
+                                if ($orVal === null || $mark === 'NULL') {
+                                    $orExpr->add($this->qb->expr()->isNull("$rfield"));
+                                } elseif ($mark === '!NULL') {
+                                    $orExpr->add($this->qb->expr()->isNotNull("$rfield"));
+                                } else {
+                                    $paramName = sprintf("value%d", $this->whereCounter);
+                                    $orExpr->add($this->qb->expr()->eq("$rfield", ":$paramName"));
+                                    $this->qb->setParameter($paramName, $orVal);
+                                    //多值各占一个序号，避免下一字段的 valueN 撞车（外层循环末尾还会 ++ 一次）
+                                    $this->whereCounter++;
+                                }
                             }
+                            $this->setQbWhere($orExpr);
                             break;
                         default:
                             $this->setQbWhere("$rfield $op :$paramName")->setParameter($paramName, $condition);
@@ -526,20 +543,26 @@ abstract class BaseRepository extends ServiceEntityRepository implements ResetIn
             } else {
                 // 处理多个字段or查询 $where["t.title|t.content"]="value"
                 if (str_contains($rfield, "|")) {
-                    //按|分隔字符得到数组并以or条件进行搜索
+                    //按|分隔字符得到数组并以or条件进行搜索：$where["t.title|t.content"]="value"
+                    //NULL / "!NULL" 只生成 IS NULL / IS NOT NULL，不占占位符；全部字段都是这两种时
+                    //不能再 setParameter（Doctrine 会抛 Too many parameters）
                     $sfields = explode("|", $rfield);
                     $orX = $this->qb->expr()->orX();
+                    $mark = is_string($expr) ? strtoupper(trim($expr)) : null;
+                    $needParam = false;
                     foreach ($sfields as $sfield) {
                         $sfield = self::rebuildField($sfield);
-                        if ($expr === NULL) {
+                        if ($expr === null || $mark === 'NULL') {
                             $orX->add($this->qb->expr()->isNull("$sfield"));
-                        } elseif ($expr === '!NULL') {
+                        } elseif ($mark === '!NULL') {
                             $orX->add($this->qb->expr()->isNotNull("$sfield"));
                         } else {
                             $orX->add($this->qb->expr()->eq("$sfield", ":$paramName"));
+                            $needParam = true;
                         }
                     }
-                    $this->setQbWhere($orX)->setParameter($paramName, $expr);
+                    $this->setQbWhere($orX);
+                    if ($needParam) $this->qb->setParameter($paramName, $expr);
                 } elseif ($expr === NULL) {
                     $this->setQbWhere($this->qb->expr()->isNull("$rfield"));
                 } elseif ($expr === '!NULL') {
@@ -752,8 +775,8 @@ abstract class BaseRepository extends ServiceEntityRepository implements ResetIn
         }
     }
 
-    /** @return T */
-    public function findOne(array $criteria): object
+    /** @return ?T */
+    public function findOne(array $criteria): ?object
     {
         // getFirst() 结束时会 reset()，这里不必再 init()
         return $this->parseWhere($criteria)->setMaxResult(1)->getFirst();
@@ -763,8 +786,8 @@ abstract class BaseRepository extends ServiceEntityRepository implements ResetIn
     // 返回 object / mixed 的方法
     // =========================================================================
 
-    /** @return T */
-    public function getEntity(): object
+    /** @return ?T */
+    public function getEntity(): ?object
     {
         $entity = null;
         $reflectionClass = new ReflectionClass($this->entityClass);
